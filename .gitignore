@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+
+# Editor swap files
+*.swp
+*.swo
+
+# Manual backup copies (git history replaces these)
+*.bak
+*.bak[0-9]*
+*.bak_*
+
+# Zip archives (the extracted folders are committed instead)
+*.zip
+
+# Experiment logs over GitHub's 100MB file limit
+contact_sensing/logs/hand_contact_20261217_185522.csv
+contact_sensing/logs/hand_contact_20261218_190449.csv
+
+# Third-party publications (cite instead of redistributing)
+Arbitrary_Surface_Contact_Sensing_Method_for_Physical_HumanRobot_Interaction.pdf
+Makerbase CANable V2.0 Use Manual.pdf

@@ -1,0 +1,26 @@
+{
+  "contact_A_part_m": [
+    -0.04,
+    0.0,
+    0.065
+  ],
+  "contact_A_region": 3,
+  "contact_B_part_m": [
+    0.0,
+    0.0,
+    0.018
+  ],
+  "contact_B_region": 6,
+  "same_force_N": [
+    4.0,
+    0.0,
+    -4.7
+  ],
+  "same_moment_about_part_origin_Nm": [
+    -0.0,
+    0.07200000000000001,
+    -0.0
+  ],
+  "both_compressive": true,
+  "conclusion": "This concave shape can have multiple valid single-contact locations for the same wrench. Restrict the allowed face region, use prior/history with explicit assumptions, or report ambiguity. A first intersection is not proof of the true contact."
+}

@@ -1,0 +1,84 @@
+{
+  "source_step": "D:\\OneDrive\\Paper\\Intrinsic Sensing\\AFT200-D80-C\\AFT200-D80-C.STEP",
+  "parameters_mm": {
+    "outer_diameter": 60.0,
+    "height_from_mating_plane": 80.0,
+    "mating_pad_diameter": 37.0,
+    "mating_pad_height": 2.0,
+    "bolt_pcd": 30.0,
+    "clearance_hole_diameter": 5.5,
+    "access_well_diameter": 11.0,
+    "bolt_seat_z": 6.0,
+    "top_outer_fillet": 0.6,
+    "access_entry_chamfer": 0.4,
+    "base_outer_chamfer": 0.5,
+    "mating_pad_chamfer": 0.2,
+    "factory_screw_relief_diameter": 7.2,
+    "factory_screw_relief_depth": 0.4,
+    "bolt_length": 12.0,
+    "washer_thickness": 1.0,
+    "driver_hex_across_flats": 4.0,
+    "recommended_usable_driver_length": 100.0,
+    "stl_linear_tolerance": 0.025,
+    "stl_angular_tolerance_radians": 0.06
+  },
+  "interface_verified_from_step": {
+    "cad_thread_minor_radius": 2.1,
+    "hole_centres_xy": [
+      [
+        -15.0,
+        0.0
+      ],
+      [
+        -0.0,
+        -15.0
+      ],
+      [
+        0.0,
+        15.0
+      ],
+      [
+        15.0,
+        -0.0
+      ]
+    ],
+    "output_plane_cad_z": 9.25
+  },
+  "source_drawing": "AFT FLYER_v2.pdf, page 3: tool side 4xM5, PCD30, tap depth6",
+  "cad_valid": true,
+  "cad_solids": 1,
+  "stl_watertight": true,
+  "stl_consistent_winding": true,
+  "stl_components": 1,
+  "stl_triangles": 37392,
+  "stl_bounds_mm": [
+    [
+      -30.0,
+      -29.99664306640625,
+      0.0
+    ],
+    [
+      30.0,
+      29.99664306640625,
+      80.0
+    ]
+  ],
+  "cad_volume_mm3": 193873.48928487464,
+  "stl_volume_mm3": 193844.58060977087,
+  "sensor_intersection_volume_mm3": 0.0,
+  "outer_housing_nominal_axial_clearance_mm": 3.5,
+  "bolt_nominal_thread_engagement_mm": 5.0,
+  "bolt_access_verified": true,
+  "washer_insertion_clearance_verified_diameter_mm": 10.5,
+  "long_hex_key_path_verified": true,
+  "closed_top_centre_verified": true,
+  "large_enclosed_internal_cavity": false,
+  "top_to_socket_bottom_mm": 70.5,
+  "part_to_sensor_mechanical_cad_translation_mm": [
+    0,
+    0,
+    9.25
+  ],
+  "force_torque_calibration_frame": "Not specified in input files; determine before contact localisation.",
+  "physical_fit_or_load_test_performed": false
+}

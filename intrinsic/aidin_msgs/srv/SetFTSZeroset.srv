@@ -1,0 +1,5 @@
+# Select the fts wanted to be zeroset
+int64 target_fts_num
+---
+# Return this zeros is successful or not
+bool bSucess

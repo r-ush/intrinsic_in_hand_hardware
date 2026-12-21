@@ -1,0 +1,1498 @@
+[
+ {
+  "session": "20261201_180924",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 39.5,
+  "spot": "PIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   15.03298,
+   -0.89648,
+   -0.63152,
+   0.00119,
+   0.69165,
+   0.02811
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   -0.13,
+   39.15
+  ],
+  "point_sensor_mm": [
+   -22.82,
+   -6.1,
+   41.76
+  ],
+  "line_miss_mm": 6.17,
+  "line_miss_no_table_mm": 5.52,
+  "error_mm": 6.69,
+  "time": "Tue Dec  1 18:09:36 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 39.5,
+  "spot": "PIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   17.77746,
+   -2.19478,
+   -0.19515,
+   0.05028,
+   0.7592,
+   0.03716
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   -0.13,
+   39.15
+  ],
+  "point_sensor_mm": [
+   -20.82,
+   -4.02,
+   38.77
+  ],
+  "line_miss_mm": 3.93,
+  "line_miss_no_table_mm": 4.83,
+  "error_mm": 3.94,
+  "time": "Tue Dec  1 18:10:46 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 90.125,
+  "spot": "\uc5f0\uacb0\ubd80 \ub098\uc0ac1",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   13.45246,
+   -1.67478,
+   -0.10515,
+   0.06228,
+   1.1472,
+   -0.39884
+  ],
+  "expected_sensor_mm": [
+   -19.32,
+   32.41,
+   77.93
+  ],
+  "point_sensor_mm": [
+   -19.32,
+   23.34,
+   75.67
+  ],
+  "line_miss_mm": 9.18,
+  "line_miss_no_table_mm": 11.34,
+  "error_mm": 9.34,
+  "time": "Tue Dec  1 18:10:56 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 100.875,
+  "spot": "\uc5f0\uacb0\ubd80 \ub098\uc0ac2",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   16.16746,
+   -2.22478,
+   0.43485,
+   0.15228,
+   1.5112,
+   -0.56284
+  ],
+  "expected_sensor_mm": [
+   -19.32,
+   39.31,
+   86.17
+  ],
+  "point_sensor_mm": [
+   -19.32,
+   28.76,
+   82.07
+  ],
+  "line_miss_mm": 11.11,
+  "line_miss_no_table_mm": 13.9,
+  "error_mm": 11.32,
+  "time": "Tue Dec  1 18:11:04 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 151.5,
+  "spot": "DIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   18.80746,
+   -1.80478,
+   0.31485,
+   0.18428,
+   2.4872,
+   -1.13684
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   71.85,
+   124.96
+  ],
+  "point_sensor_mm": [
+   -19.32,
+   49.85,
+   112.85
+  ],
+  "line_miss_mm": 24.9,
+  "line_miss_no_table_mm": 28.26,
+  "error_mm": 25.19,
+  "time": "Tue Dec  1 18:11:11 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 191.375,
+  "spot": "\ub05d \ub098\uc0ac1",
+  "face": "top",
+  "link": 2,
+  "raw_delta": [
+   15.65246,
+   -2.66478,
+   -0.98515,
+   0.29628,
+   2.6792,
+   -0.95284
+  ],
+  "expected_sensor_mm": [
+   -22.84,
+   72.04,
+   165.37
+  ],
+  "point_sensor_mm": [
+   14.28,
+   59.22,
+   148.66
+  ],
+  "line_miss_mm": 28.41,
+  "line_miss_no_table_mm": 31.87,
+  "error_mm": 42.68,
+  "time": "Tue Dec  1 18:11:20 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 211.375,
+  "spot": "\ub05d \ub098\uc0ac2",
+  "face": "top",
+  "link": 2,
+  "raw_delta": [
+   15.30746,
+   -2.59478,
+   -1.28515,
+   0.24628,
+   2.9292,
+   -0.90884
+  ],
+  "expected_sensor_mm": [
+   -22.84,
+   72.04,
+   185.37
+  ],
+  "point_sensor_mm": [
+   4.5,
+   55.48,
+   166.09
+  ],
+  "line_miss_mm": 32.9,
+  "line_miss_no_table_mm": 35.4,
+  "error_mm": 37.33,
+  "time": "Tue Dec  1 18:11:28 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   40.0
+  ],
+  "joints_deg": {
+   "1": 39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": -39.990234375
+  },
+  "spot_mm": 39.5,
+  "spot": "PIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   18.1252,
+   -1.6672,
+   -0.94621,
+   0.03783,
+   0.75493,
+   0.0215
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   -0.13,
+   39.15
+  ],
+  "point_sensor_mm": [
+   -22.82,
+   -4.71,
+   38.28
+  ],
+  "line_miss_mm": 4.27,
+  "line_miss_no_table_mm": 5.15,
+  "error_mm": 4.9,
+  "time": "Tue Dec  1 18:11:43 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   40.0
+  ],
+  "joints_deg": {
+   "1": 39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": -39.990234375
+  },
+  "spot_mm": 90.125,
+  "spot": "\uc5f0\uacb0\ubd80 \ub098\uc0ac1",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   12.2952,
+   -1.5472,
+   0.19379,
+   0.08683,
+   1.05493,
+   -0.3525
+  ],
+  "expected_sensor_mm": [
+   -19.32,
+   32.41,
+   77.93
+  ],
+  "point_sensor_mm": [
+   -19.32,
+   23.02,
+   75.5
+  ],
+  "line_miss_mm": 9.53,
+  "line_miss_no_table_mm": 11.68,
+  "error_mm": 9.7,
+  "time": "Tue Dec  1 18:11:55 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   40.0
+  ],
+  "joints_deg": {
+   "1": 39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": -39.990234375
+  },
+  "spot_mm": 100.875,
+  "spot": "\uc5f0\uacb0\ubd80 \ub098\uc0ac2",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   12.3752,
+   -0.8972,
+   0.48379,
+   0.03883,
+   1.18293,
+   -0.4505
+  ],
+  "expected_sensor_mm": [
+   -19.32,
+   39.31,
+   86.17
+  ],
+  "point_sensor_mm": [
+   -19.32,
+   28.35,
+   82.74
+  ],
+  "line_miss_mm": 11.15,
+  "line_miss_no_table_mm": 13.54,
+  "error_mm": 11.49,
+  "time": "Tue Dec  1 18:12:03 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   40.0
+  ],
+  "joints_deg": {
+   "1": 39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": -39.990234375
+  },
+  "spot_mm": 151.5,
+  "spot": "DIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   13.6152,
+   -1.2772,
+   0.72379,
+   0.12483,
+   1.85293,
+   -0.8645
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   71.85,
+   124.96
+  ],
+  "point_sensor_mm": [
+   -19.32,
+   52.65,
+   115.54
+  ],
+  "line_miss_mm": 21.24,
+  "line_miss_no_table_mm": 24.34,
+  "error_mm": 21.48,
+  "time": "Tue Dec  1 18:12:12 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   40.0
+  ],
+  "joints_deg": {
+   "1": 39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": -39.990234375
+  },
+  "spot_mm": 191.375,
+  "spot": "\ub05d \ub098\uc0ac1",
+  "face": "top",
+  "link": 2,
+  "raw_delta": [
+   15.8852,
+   -1.1572,
+   1.84379,
+   0.34183,
+   2.16693,
+   -1.4485
+  ],
+  "expected_sensor_mm": [
+   -22.84,
+   110.62,
+   131.6
+  ],
+  "point_sensor_mm": [
+   -19.32,
+   77.04,
+   113.48
+  ],
+  "line_miss_mm": 37.65,
+  "line_miss_no_table_mm": 40.66,
+  "error_mm": 38.32,
+  "time": "Tue Dec  1 18:12:22 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   40.0,
+   40.0
+  ],
+  "joints_deg": {
+   "1": 39.990234375,
+   "2": 39.990234375,
+   "3": 0.0,
+   "4": -39.990234375
+  },
+  "spot_mm": 211.375,
+  "spot": "\ub05d \ub098\uc0ac2",
+  "face": "top",
+  "link": 2,
+  "raw_delta": [
+   14.4652,
+   -0.0772,
+   2.20379,
+   0.07483,
+   2.05393,
+   -1.5745
+  ],
+  "expected_sensor_mm": [
+   -22.84,
+   130.32,
+   135.08
+  ],
+  "point_sensor_mm": [
+   16.1,
+   98.26,
+   124.66
+  ],
+  "line_miss_mm": 44.25,
+  "line_miss_no_table_mm": 46.47,
+  "error_mm": 51.5,
+  "time": "Tue Dec  1 18:12:33 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   -40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": -39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 39.5,
+  "spot": "PIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   12.93348,
+   -1.08908,
+   -0.12963,
+   0.0121,
+   0.55939,
+   0.01087
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   -0.13,
+   39.85
+  ],
+  "point_sensor_mm": [
+   -20.82,
+   -4.01,
+   39.18
+  ],
+  "line_miss_mm": 3.96,
+  "line_miss_no_table_mm": 4.9,
+  "error_mm": 3.97,
+  "time": "Tue Dec  1 18:12:50 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   -40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": -39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 90.125,
+  "spot": "\uc5f0\uacb0\ubd80 \ub098\uc0ac1",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   13.36348,
+   -2.96908,
+   -2.21963,
+   0.0321,
+   1.11739,
+   0.53487
+  ],
+  "expected_sensor_mm": [
+   -19.32,
+   -32.66,
+   78.64
+  ],
+  "point_sensor_mm": [
+   6.35,
+   -32.91,
+   80.16
+  ],
+  "line_miss_mm": 1.94,
+  "line_miss_no_table_mm": 6.28,
+  "error_mm": 25.71,
+  "time": "Tue Dec  1 18:12:57 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   -40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": -39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 100.875,
+  "spot": "\uc5f0\uacb0\ubd80 \ub098\uc0ac2",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   11.60348,
+   -1.77908,
+   -2.53963,
+   -0.0559,
+   1.08139,
+   0.53887
+  ],
+  "expected_sensor_mm": [
+   -19.32,
+   -39.57,
+   86.88
+  ],
+  "point_sensor_mm": [
+   7.94,
+   -38.14,
+   86.64
+  ],
+  "line_miss_mm": 2.1,
+  "line_miss_no_table_mm": 5.72,
+  "error_mm": 27.3,
+  "time": "Tue Dec  1 18:13:05 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   -40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": -39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 151.5,
+  "spot": "DIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   12.36348,
+   -4.08908,
+   -4.75963,
+   -0.1199,
+   1.77639,
+   1.21687
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   -72.11,
+   125.66
+  ],
+  "point_sensor_mm": [
+   -22.82,
+   -81.6,
+   130.75
+  ],
+  "line_miss_mm": 10.8,
+  "line_miss_no_table_mm": 9.58,
+  "error_mm": 10.87,
+  "time": "Tue Dec  1 18:13:13 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   -40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": -39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 191.375,
+  "spot": "\ub05d \ub098\uc0ac1",
+  "face": "top",
+  "link": 2,
+  "raw_delta": [
+   11.64348,
+   -6.18908,
+   -6.73963,
+   -0.1079,
+   1.85139,
+   1.98487
+  ],
+  "expected_sensor_mm": [
+   -22.84,
+   -111.87,
+   132.88
+  ],
+  "point_sensor_mm": [
+   -22.84,
+   -135.86,
+   132.05
+  ],
+  "line_miss_mm": 23.16,
+  "line_miss_no_table_mm": 23.7,
+  "error_mm": 24.0,
+  "time": "Tue Dec  1 18:13:20 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   -40.0,
+   -40.0
+  ],
+  "joints_deg": {
+   "1": -39.990234375,
+   "2": -39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 211.375,
+  "spot": "\ub05d \ub098\uc0ac2",
+  "face": "top",
+  "link": 2,
+  "raw_delta": [
+   11.93348,
+   -7.32908,
+   -8.06963,
+   -0.2239,
+   2.02139,
+   2.53887
+  ],
+  "expected_sensor_mm": [
+   -22.84,
+   -131.57,
+   136.36
+  ],
+  "point_sensor_mm": null,
+  "line_miss_mm": 33.17,
+  "line_miss_no_table_mm": 34.41,
+  "error_mm": null,
+  "time": "Tue Dec  1 18:13:27 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   -40.0,
+   40.0
+  ],
+  "joints_deg": {
+   "1": 39.990234375,
+   "2": -39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 39.5,
+  "spot": "PIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   20.90706,
+   -0.98726,
+   -0.90361,
+   -0.00397,
+   0.88795,
+   0.00659
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   -0.13,
+   39.85
+  ],
+  "point_sensor_mm": [
+   -22.82,
+   -5.19,
+   38.81
+  ],
+  "line_miss_mm": 4.66,
+  "line_miss_no_table_mm": 5.46,
+  "error_mm": 5.38,
+  "time": "Tue Dec  1 18:13:40 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   -40.0,
+   40.0
+  ],
+  "joints_deg": {
+   "1": 39.990234375,
+   "2": -39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 90.125,
+  "spot": "\uc5f0\uacb0\ubd80 \ub098\uc0ac1",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   15.32706,
+   -3.62226,
+   -2.28361,
+   0.03403,
+   1.27795,
+   0.60659
+  ],
+  "expected_sensor_mm": [
+   -19.32,
+   -32.66,
+   78.64
+  ],
+  "point_sensor_mm": [
+   9.7,
+   -32.41,
+   80.02
+  ],
+  "line_miss_mm": 1.53,
+  "line_miss_no_table_mm": 6.51,
+  "error_mm": 29.05,
+  "time": "Tue Dec  1 18:13:48 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   -40.0,
+   40.0
+  ],
+  "joints_deg": {
+   "1": 39.990234375,
+   "2": -39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 100.875,
+  "spot": "\uc5f0\uacb0\ubd80 \ub098\uc0ac2",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   14.57706,
+   -3.70226,
+   -2.32361,
+   -0.00397,
+   1.36195,
+   0.71459
+  ],
+  "expected_sensor_mm": [
+   -19.32,
+   -39.57,
+   86.88
+  ],
+  "point_sensor_mm": [
+   -3.74,
+   -41.19,
+   88.08
+  ],
+  "line_miss_mm": 2.02,
+  "line_miss_no_table_mm": 6.42,
+  "error_mm": 15.7,
+  "time": "Tue Dec  1 18:13:55 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   -40.0,
+   40.0
+  ],
+  "joints_deg": {
+   "1": 39.990234375,
+   "2": -39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 151.5,
+  "spot": "DIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   13.82706,
+   -4.78226,
+   -5.57361,
+   -0.09197,
+   2.02195,
+   1.38259
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   -72.11,
+   125.66
+  ],
+  "point_sensor_mm": [
+   -22.82,
+   -82.54,
+   132.73
+  ],
+  "line_miss_mm": 12.63,
+  "line_miss_no_table_mm": 10.61,
+  "error_mm": 12.69,
+  "time": "Tue Dec  1 18:14:04 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   -40.0,
+   40.0
+  ],
+  "joints_deg": {
+   "1": 39.990234375,
+   "2": -39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 191.375,
+  "spot": "\ub05d \ub098\uc0ac1",
+  "face": "top",
+  "link": 2,
+  "raw_delta": [
+   11.09706,
+   -5.46226,
+   -5.69361,
+   -0.05197,
+   2.36795,
+   1.25659
+  ],
+  "expected_sensor_mm": [
+   -22.84,
+   -71.91,
+   165.0
+  ],
+  "point_sensor_mm": [
+   -22.84,
+   -87.96,
+   178.3
+  ],
+  "line_miss_mm": 20.82,
+  "line_miss_no_table_mm": 19.96,
+  "error_mm": 20.84,
+  "time": "Tue Dec  1 18:14:14 2026"
+ },
+ {
+  "session": "20261201_181033",
+  "side": "left",
+  "pose_cmd": [
+   -40.0,
+   40.0
+  ],
+  "joints_deg": {
+   "1": 39.990234375,
+   "2": -39.990234375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 211.375,
+  "spot": "\ub05d \ub098\uc0ac2",
+  "face": "top",
+  "link": 2,
+  "raw_delta": [
+   10.50206,
+   -5.28226,
+   -5.29361,
+   -0.18597,
+   2.62795,
+   1.26459
+  ],
+  "expected_sensor_mm": [
+   -22.84,
+   -71.91,
+   185.0
+  ],
+  "point_sensor_mm": null,
+  "line_miss_mm": 27.82,
+  "line_miss_no_table_mm": 27.82,
+  "error_mm": null,
+  "time": "Tue Dec  1 18:14:23 2026"
+ },
+ {
+  "session": "20261202_185038",
+  "side": "left",
+  "pose_cmd": [
+   0.0,
+   0.0
+  ],
+  "joints_deg": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 39.5,
+  "spot": "PIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   26.67002,
+   -2.25399,
+   -0.68064,
+   0.03773,
+   1.15913,
+   -0.00254
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   -0.0,
+   39.5
+  ],
+  "point_sensor_mm": [
+   -20.82,
+   -0.66,
+   39.61
+  ],
+  "line_miss_mm": 0.75,
+  "line_miss_no_table_mm": 2.39,
+  "line_miss_bent_on_mm": 0.75,
+  "line_miss_bent_off_mm": 3.32,
+  "error_mm": 0.84,
+  "time": "Wed Dec  2 18:50:49 2026"
+ },
+ {
+  "session": "20261202_185038",
+  "side": "left",
+  "pose_cmd": [
+   0.0,
+   0.0
+  ],
+  "joints_deg": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 90.125,
+  "spot": "\uc5f0\uacb0\ubd80 \ub098\uc0ac1",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   28.06502,
+   -5.57399,
+   -1.73564,
+   0.16473,
+   2.75013,
+   0.07346
+  ],
+  "expected_sensor_mm": [
+   -19.32,
+   -0.0,
+   90.12
+  ],
+  "point_sensor_mm": [
+   -15.82,
+   2.68,
+   88.85
+  ],
+  "line_miss_mm": 2.96,
+  "line_miss_no_table_mm": 8.16,
+  "line_miss_bent_on_mm": 2.96,
+  "line_miss_bent_off_mm": 2.71,
+  "error_mm": 4.59,
+  "time": "Wed Dec  2 18:50:56 2026"
+ },
+ {
+  "session": "20261202_185038",
+  "side": "left",
+  "pose_cmd": [
+   0.0,
+   0.0
+  ],
+  "joints_deg": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 100.875,
+  "spot": "\uc5f0\uacb0\ubd80 \ub098\uc0ac2",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   29.40502,
+   -5.11399,
+   -1.95564,
+   0.06373,
+   3.24513,
+   0.07546
+  ],
+  "expected_sensor_mm": [
+   -19.32,
+   -0.0,
+   100.88
+  ],
+  "point_sensor_mm": [
+   -15.82,
+   2.67,
+   99.78
+  ],
+  "line_miss_mm": 2.73,
+  "line_miss_no_table_mm": 8.86,
+  "line_miss_bent_on_mm": 2.73,
+  "line_miss_bent_off_mm": 3.14,
+  "error_mm": 4.53,
+  "time": "Wed Dec  2 18:51:11 2026"
+ },
+ {
+  "session": "20261202_185038",
+  "side": "left",
+  "pose_cmd": [
+   0.0,
+   0.0
+  ],
+  "joints_deg": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 151.5,
+  "spot": "DIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   31.25002,
+   -7.80399,
+   -9.96064,
+   0.17973,
+   5.10913,
+   0.19146
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   -0.0,
+   151.5
+  ],
+  "point_sensor_mm": [
+   -21.32,
+   0.88,
+   145.03
+  ],
+  "line_miss_mm": 6.52,
+  "line_miss_no_table_mm": 11.45,
+  "line_miss_bent_on_mm": 6.52,
+  "line_miss_bent_off_mm": 8.28,
+  "error_mm": 6.53,
+  "time": "Wed Dec  2 18:51:18 2026"
+ },
+ {
+  "session": "20261202_185038",
+  "side": "left",
+  "pose_cmd": [
+   0.0,
+   0.0
+  ],
+  "joints_deg": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 191.375,
+  "spot": "\ub05d \ub098\uc0ac1",
+  "face": "top",
+  "link": 2,
+  "raw_delta": [
+   28.91002,
+   -8.31399,
+   -12.37064,
+   0.14373,
+   5.99913,
+   0.17946
+  ],
+  "expected_sensor_mm": [
+   -22.84,
+   -0.0,
+   191.38
+  ],
+  "point_sensor_mm": [
+   -22.82,
+   3.62,
+   180.08
+  ],
+  "line_miss_mm": 11.78,
+  "line_miss_no_table_mm": 13.31,
+  "line_miss_bent_on_mm": 11.78,
+  "line_miss_bent_off_mm": 11.21,
+  "error_mm": 11.86,
+  "time": "Wed Dec  2 18:51:24 2026"
+ },
+ {
+  "session": "20261202_185038",
+  "side": "left",
+  "pose_cmd": [
+   0.0,
+   0.0
+  ],
+  "joints_deg": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 211.375,
+  "spot": "\ub05d \ub098\uc0ac2",
+  "face": "top",
+  "link": 2,
+  "raw_delta": [
+   25.22002,
+   -6.96399,
+   -12.11064,
+   -0.05427,
+   5.85113,
+   0.19946
+  ],
+  "expected_sensor_mm": [
+   -22.84,
+   -0.0,
+   211.38
+  ],
+  "point_sensor_mm": [
+   -22.84,
+   3.2,
+   198.97
+  ],
+  "line_miss_mm": 12.64,
+  "line_miss_no_table_mm": 12.64,
+  "line_miss_bent_on_mm": 12.64,
+  "line_miss_bent_off_mm": 11.87,
+  "error_mm": 12.81,
+  "time": "Wed Dec  2 18:51:30 2026"
+ },
+ {
+  "session": "20261202_185038",
+  "side": "left",
+  "pose_cmd": [
+   -25.0,
+   0.0
+  ],
+  "joints_deg": {
+   "1": 0.0,
+   "2": -24.9609375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 39.5,
+  "spot": "PIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   28.18579,
+   -4.40667,
+   0.73572,
+   0.12354,
+   1.26368,
+   0.0331
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   -0.05,
+   39.73
+  ],
+  "point_sensor_mm": [
+   -20.82,
+   0.32,
+   40.14
+  ],
+  "line_miss_mm": 0.43,
+  "line_miss_no_table_mm": 2.41,
+  "line_miss_bent_on_mm": 0.43,
+  "line_miss_bent_off_mm": 2.12,
+  "error_mm": 0.75,
+  "time": "Wed Dec  2 18:51:44 2026"
+ },
+ {
+  "session": "20261202_185038",
+  "side": "left",
+  "pose_cmd": [
+   -25.0,
+   0.0
+  ],
+  "joints_deg": {
+   "1": 0.0,
+   "2": -24.9609375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 90.125,
+  "spot": "\uc5f0\uacb0\ubd80 \ub098\uc0ac1",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   26.55079,
+   -6.47167,
+   -4.60428,
+   0.11754,
+   2.45268,
+   0.7431
+  ],
+  "expected_sensor_mm": [
+   -19.32,
+   -21.42,
+   85.63
+  ],
+  "point_sensor_mm": [
+   -0.96,
+   -20.07,
+   85.67
+  ],
+  "line_miss_mm": 1.14,
+  "line_miss_no_table_mm": 6.83,
+  "line_miss_bent_on_mm": 1.14,
+  "line_miss_bent_off_mm": 2.43,
+  "error_mm": 18.4,
+  "time": "Wed Dec  2 18:51:51 2026"
+ },
+ {
+  "session": "20261202_185038",
+  "side": "left",
+  "pose_cmd": [
+   -25.0,
+   0.0
+  ],
+  "joints_deg": {
+   "1": 0.0,
+   "2": -24.9609375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 100.875,
+  "spot": "\uc5f0\uacb0\ubd80 \ub098\uc0ac2",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   28.00079,
+   -5.94667,
+   -4.18428,
+   -0.09746,
+   2.92768,
+   0.9401
+  ],
+  "expected_sensor_mm": [
+   -19.32,
+   -25.95,
+   95.37
+  ],
+  "point_sensor_mm": [
+   -4.5,
+   -24.62,
+   95.09
+  ],
+  "line_miss_mm": 1.3,
+  "line_miss_no_table_mm": 7.76,
+  "line_miss_bent_on_mm": 1.3,
+  "line_miss_bent_off_mm": 3.62,
+  "error_mm": 14.88,
+  "time": "Wed Dec  2 18:51:57 2026"
+ },
+ {
+  "session": "20261202_185038",
+  "side": "left",
+  "pose_cmd": [
+   -25.0,
+   0.0
+  ],
+  "joints_deg": {
+   "1": 0.0,
+   "2": -24.9609375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 151.5,
+  "spot": "DIP \ud68c\uc804\uc911\uc2ec",
+  "face": "top",
+  "link": 1,
+  "raw_delta": [
+   21.00579,
+   -7.55667,
+   -7.04928,
+   -0.26246,
+   3.60468,
+   1.4741
+  ],
+  "expected_sensor_mm": [
+   -21.32,
+   -47.32,
+   141.27
+  ],
+  "point_sensor_mm": [
+   -20.82,
+   -49.24,
+   143.04
+  ],
+  "line_miss_mm": 2.63,
+  "line_miss_no_table_mm": 3.78,
+  "line_miss_bent_on_mm": 2.63,
+  "line_miss_bent_off_mm": 14.52,
+  "error_mm": 2.66,
+  "time": "Wed Dec  2 18:52:03 2026"
+ },
+ {
+  "session": "20261202_185038",
+  "side": "left",
+  "pose_cmd": [
+   -25.0,
+   0.0
+  ],
+  "joints_deg": {
+   "1": 0.0,
+   "2": -24.9609375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 191.375,
+  "spot": "\ub05d \ub098\uc0ac1",
+  "face": "top",
+  "link": 2,
+  "raw_delta": [
+   19.99079,
+   -9.15667,
+   -12.14928,
+   -0.55246,
+   4.80568,
+   2.2261
+  ],
+  "expected_sensor_mm": [
+   -22.84,
+   -64.14,
+   177.42
+  ],
+  "point_sensor_mm": [
+   -22.84,
+   -66.39,
+   184.7
+  ],
+  "line_miss_mm": 7.54,
+  "line_miss_no_table_mm": 6.46,
+  "line_miss_bent_on_mm": 7.54,
+  "line_miss_bent_off_mm": 24.48,
+  "error_mm": 7.62,
+  "time": "Wed Dec  2 18:52:09 2026"
+ },
+ {
+  "session": "20261202_185038",
+  "side": "left",
+  "pose_cmd": [
+   -25.0,
+   0.0
+  ],
+  "joints_deg": {
+   "1": 0.0,
+   "2": -24.9609375,
+   "3": 0.0,
+   "4": 0.0
+  },
+  "spot_mm": 211.375,
+  "spot": "\ub05d \ub098\uc0ac2",
+  "face": "top",
+  "link": 2,
+  "raw_delta": [
+   15.85079,
+   -7.09667,
+   -9.52928,
+   -0.66846,
+   4.29168,
+   2.0021
+  ],
+  "expected_sensor_mm": [
+   -22.84,
+   -72.58,
+   195.55
+  ],
+  "point_sensor_mm": [
+   -22.84,
+   -72.27,
+   201.37
+  ],
+  "line_miss_mm": 5.77,
+  "line_miss_no_table_mm": 5.77,
+  "line_miss_bent_on_mm": 5.77,
+  "line_miss_bent_off_mm": 29.6,
+  "error_mm": 5.83,
+  "time": "Wed Dec  2 18:52:16 2026"
+ }
+]

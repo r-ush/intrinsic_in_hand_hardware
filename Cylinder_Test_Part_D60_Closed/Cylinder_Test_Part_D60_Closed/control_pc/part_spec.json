@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "part_id": "AFT200_cylinder_D60_H80_closed",
+  "nominal_geometry_mm": {
+    "outer_diameter": 60.0,
+    "height_from_mating_plane": 80.0,
+    "mating_pad_diameter": 37.0,
+    "mating_pad_height": 2.0,
+    "bolt_pcd": 30.0,
+    "clearance_hole_diameter": 5.5,
+    "access_well_diameter": 11.0,
+    "bolt_seat_z": 6.0,
+    "top_outer_fillet": 0.6,
+    "access_entry_chamfer": 0.4,
+    "base_outer_chamfer": 0.5,
+    "mating_pad_chamfer": 0.2,
+    "factory_screw_relief_diameter": 7.2,
+    "factory_screw_relief_depth": 0.4,
+    "bolt_length": 12.0,
+    "washer_thickness": 1.0,
+    "driver_hex_across_flats": 4.0,
+    "recommended_usable_driver_length": 100.0,
+    "stl_linear_tolerance": 0.025,
+    "stl_angular_tolerance_radians": 0.06
+  },
+  "manufacturing_stl": {
+    "filename": "AFT200_cylinder_D60_H80_closed.stl",
+    "coordinate_unit": "mm",
+    "triangles": 37392,
+    "watertight": true
+  },
+  "contact_mesh": {
+    "filename": "contact_outer_surface_m.npz",
+    "vertices": 4668,
+    "triangles": 9206,
+    "triangles_by_region": {
+      "outer_cylinder": 6044,
+      "top_fillet": 1678,
+      "top_plane": 1484
+    },
+    "coordinate_unit": "m",
+    "index_base": 0,
+    "bounds_m": [
+      [
+        -0.03,
+        -0.03,
+        0.0025
+      ],
+      [
+        0.03,
+        0.03,
+        0.08
+      ]
+    ],
+    "edge_length_mm_min_median_max": [
+      0.28722238573649606,
+      2.499589559106139,
+      4.256208030610653
+    ],
+    "sampled_nominal_surface_deviation_max_mm": 0.07021923837167987,
+    "deviation_check": "At each triangle centroid and three edge midpoints; not a full Hausdorff bound or a physical accuracy claim.",
+    "connected_components": 1,
+    "boundary_loops": 5,
+    "boundary_edges": 136,
+    "watertight": false,
+    "outward_consistent_winding": true,
+    "gmsh_authoring_version": "4.15.2",
+    "gmsh_target_size_max_mm": 2.5,
+    "face_neighbor_order": [
+      "edge(v0,v1)",
+      "edge(v1,v2)",
+      "edge(v2,v0)"
+    ],
+    "boundary_neighbor_sentinel": -1
+  },
+  "part_frame": {
+    "origin": "Centre of the sensor mating plane",
+    "z_axis": "Towards the top of the specimen",
+    "x_axis": "From centre towards the CAD bolt hole at (+15 mm,0); physically mark this hole as +X",
+    "y_axis": "Right-handed frame; +90 degrees from +X viewed from above (+Z side)",
+    "unit": "m"
+  },
+  "mechanical_cad_placement_only": {
+    "translation_mm": [
+      0,
+      0,
+      9.25
+    ],
+    "warning": "This is not a calibrated sensor wrench-origin offset."
+  },
+  "contact_regions": {
+    "1": "outer_cylinder",
+    "2": "top_fillet",
+    "3": "top_plane"
+  },
+  "excluded_surfaces": [
+    "All tool-access-hole interiors and their entry chamfers",
+    "Bottom, mounting pad, bolt seats, factory screw reliefs"
+  ],
+  "initial_trial_region": {
+    "region_id": 1,
+    "height_range_m": [
+      0.012,
+      0.078
+    ],
+    "contact_model": "One compressive quasi-static point contact, negligible free contact moment"
+  },
+  "physical_measurements_to_record": {
+    "printed_outer_diameter_mm": null,
+    "printed_height_mm": null,
+    "material": null,
+    "layer_height_mm": null,
+    "infill_percent": null,
+    "mass_kg_if_pose_changes": null,
+    "centre_of_mass_in_part_m_if_pose_changes": null
+  },
+  "verified": {
+    "nominal_mesh_topology": true,
+    "mechanical_cad_interference": true,
+    "physical_print_dimensions": false,
+    "calibrated_sensor_transform": false,
+    "hardware_contact_accuracy": false,
+    "target_pc_runtime_hz": false
+  }
+}

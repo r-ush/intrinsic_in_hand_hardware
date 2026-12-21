@@ -1,0 +1,116 @@
+{
+  "part_id": "AFT200_L_shape_W80_D50_H80",
+  "geometry_mm": {
+    "width_x": 80.0,
+    "depth_y": 50.0,
+    "height_z": 80.0,
+    "horizontal_leg_thickness": 16.0,
+    "vertical_leg_thickness": 16.0,
+    "horizontal_top_z": 18.0,
+    "inner_vertical_x": -24.0,
+    "inner_root_radius": 3.0,
+    "outer_edge_radius": 0.6,
+    "mating_pad_diameter": 37.0,
+    "mating_pad_height": 2.0,
+    "bolt_pcd": 30.0,
+    "clearance_hole_diameter": 5.5,
+    "access_hole_diameter": 11.0,
+    "bolt_seat_z": 6.0,
+    "access_entry_chamfer": 0.4,
+    "mating_pad_chamfer": 0.2,
+    "factory_screw_relief_diameter": 7.2,
+    "factory_screw_relief_depth": 0.4,
+    "bolt_length": 12.0,
+    "washer_thickness": 1.0,
+    "driver_hex_across_flats": 4.0,
+    "stl_linear_tolerance": 0.025,
+    "stl_angular_tolerance_radians": 0.06
+  },
+  "manufacturing_stl": {
+    "file": "AFT200_L_shape_W80_D50_H80.stl",
+    "unit": "mm",
+    "triangles": 56476
+  },
+  "contact_mesh": {
+    "file": "contact_surface_m.npz",
+    "vertices": 11320,
+    "triangles": 21838,
+    "regions": {
+      "1": {
+        "name": "front_y_negative",
+        "triangles": 1939
+      },
+      "2": {
+        "name": "back_y_positive",
+        "triangles": 1939
+      },
+      "3": {
+        "name": "outer_left_x_negative",
+        "triangles": 2136
+      },
+      "4": {
+        "name": "inner_upright_x_positive",
+        "triangles": 1573
+      },
+      "5": {
+        "name": "upright_top_z_positive",
+        "triangles": 778
+      },
+      "6": {
+        "name": "horizontal_top_z_positive",
+        "triangles": 1555
+      },
+      "7": {
+        "name": "right_end_x_positive",
+        "triangles": 778
+      },
+      "8": {
+        "name": "concave_root_R3",
+        "triangles": 492
+      },
+      "9": {
+        "name": "rounded_outer_edges_R0p6",
+        "triangles": 10648
+      }
+    },
+    "unit": "m",
+    "index_base": 0,
+    "neighbor_order": [
+      "edge01",
+      "edge12",
+      "edge20"
+    ],
+    "boundary_neighbor": -1,
+    "boundary_loops": 5,
+    "connected_components": 1,
+    "watertight": false,
+    "cad_outward_normal_samples_verified": 408
+  },
+  "part_frame": {
+    "origin": "Centre of sensor mating plane",
+    "front_view": "Camera at -Y, looking along +Y; +X right and +Z up",
+    "vertical_leg": "At negative X; horizontal leg extends towards +X",
+    "sensor_wrench_transform": "UNCONFIRMED; determine actual measurement origin and mounting rotation"
+  },
+  "required_sensor_frame_setup": {
+    "R_sensor_from_part": null,
+    "p_sensor_to_part_origin_in_sensor_m": null,
+    "reported_wrench_sign_to_external_on_part": null,
+    "sample_rate_hz": null,
+    "filter": null,
+    "force_on_threshold_N": null
+  },
+  "initial_trial": {
+    "allowed_region_ids": [
+      3
+    ],
+    "example_point_part_m": [
+      -0.04,
+      0,
+      0.05
+    ],
+    "note": "Stationary fixed-pose tare; one compressive point contact. Expand tested face regions after checking frame and ambiguity."
+  },
+  "multi_solution_warning": "See contact_ambiguity_example.json for an exact two-location, same-wrench example.",
+  "physical_fit_load_and_sensing_accuracy_verified": false
+}

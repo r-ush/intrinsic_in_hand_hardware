@@ -1,0 +1,626 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>손가락 굴리기 플래너</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* Layout: drafting-table tool — parameter rail on the left, the hand drawn on a gridded sheet in the middle, readouts and traces underneath. */
+:root {
+  --paper: #f3f4f1; --sheet: #fbfbf8; --ink: #23272b; --muted: #61676d; --rule: #d7dad3; --grid: #e7e9e3;
+  --left: #2f6f8f; --left-fill: #cfe2ea; --right: #a8582a; --right-fill: #efd9c9; --obj: #4b5258; --obj-fill: #c9ced1;
+  --hw: #9aa09a; --hw-fill: #e2e4de; --ok: #2f7d4f; --warn: #b5711a; --bad: #b4382f; --accent: #2f6f8f;
+  --f-ui: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #191c1e; --sheet: #202427; --ink: #e4e6e2; --muted: #9aa1a6; --rule: #343a3e; --grid: #2a2f32;
+  --left: #7fb6d1; --left-fill: #2a4552; --right: #e09a6c; --right-fill: #553a2a; --obj: #c7ccd0; --obj-fill: #4a5257;
+  --hw: #6d746f; --hw-fill: #2c3134; --ok: #6cc28f; --warn: #e3a64e; --bad: #ec7a6f; --accent: #7fb6d1; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #191c1e; --sheet: #202427; --ink: #e4e6e2; --muted: #9aa1a6; --rule: #343a3e; --grid: #2a2f32;
+  --left: #7fb6d1; --left-fill: #2a4552; --right: #e09a6c; --right-fill: #553a2a; --obj: #c7ccd0; --obj-fill: #4a5257;
+  --hw: #6d746f; --hw-fill: #2c3134; --ok: #6cc28f; --warn: #e3a64e; --bad: #ec7a6f; --accent: #7fb6d1; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 32px }
+.wrap { max-width: 1320px; margin: 0 auto; display: grid; gap: 16px }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px }
+h1 { font-size: 20px; font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance }
+.sub { color: var(--muted); font-size: 13px; margin: 0 }
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr) } }
+.rail { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; display: grid; gap: 14px }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 6px }
+legend { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 76px; align-items: center; gap: 8px }
+.row label { font-size: 13px; min-width: 0 }
+.row label small { color: var(--muted); font-size: 11px; display: block; line-height: 1.3 }
+input[type=number] { width: 76px; font-family: var(--f-num); font-size: 13px; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px;
+  background: var(--paper); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums }
+input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.chk { display: flex; gap: 8px; align-items: flex-start; font-size: 13px }
+.chk input { margin-top: 3px }
+button { font-family: var(--f-ui); font-size: 13px; font-weight: 500; border-radius: 4px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+  padding: 7px 12px; cursor: pointer }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--sheet) }
+button:disabled { opacity: .55; cursor: progress }
+.main { display: grid; gap: 12px; min-width: 0 }
+.stage { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 10px; display: grid; gap: 10px; min-width: 0 }
+.verdicts { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule); display: inline-flex; gap: 6px; align-items: center; white-space: nowrap }
+.chip b { font-weight: 600 }
+.chip.ok { border-color: var(--ok); color: var(--ok) } .chip.warn { border-color: var(--warn); color: var(--warn) } .chip.bad { border-color: var(--bad); color: var(--bad) }
+canvas { display: block; width: 100%; max-width: 100% }
+#scene { aspect-ratio: 1.15; background: var(--sheet) }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.bar input[type=range] { flex: 1 1 200px; min-width: 0; accent-color: var(--accent) }
+.bar select { font-family: var(--f-ui); font-size: 13px; padding: 5px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink) }
+.phase { font-size: 13px; font-weight: 600; min-width: 0 }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums }
+.panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px }
+@media (max-width: 860px) { .panels { grid-template-columns: minmax(0, 1fr) } }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 12px; min-width: 0 }
+.card h2 { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px }
+table { border-collapse: collapse; width: 100%; font-size: 13px }
+td, th { padding: 4px 6px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top }
+th { font-weight: 500; color: var(--muted); width: 34% }
+td.L { color: var(--left) } td.R { color: var(--right) }
+.chart { height: 150px }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin-top: 6px }
+.sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px }
+.notes { color: var(--muted); font-size: 12.5px; max-width: 72ch; display: grid; gap: 4px }
+.notes p { margin: 0 }
+.progress { height: 3px; background: var(--grid); border-radius: 2px; overflow: hidden }
+.progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .1s }
+@media (prefers-reduced-motion: reduce) { .progress i { transition: none } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>손가락 굴리기 플래너</h1>
+    <p class="sub">2-DOF 손가락 두 개로 원통을 굴려 옮기는 경로를 계산합니다. 미끄럼 없는 구름을 먼저 시도하고, 불가능한 구간만 미끄럼을 허용합니다.</p>
+  </header>
+  <div class="layout">
+    <form class="rail" id="params" autocomplete="off">
+      <fieldset><legend>기구</legend>
+        <div class="row"><label for="d">센서 중심 간격 d</label><input type="number" id="d" value="65" step="1"></div>
+        <div class="row"><label for="l1">l₁ <small>관절 1 → 관절 2</small></label><input type="number" id="l1" value="80" step="1"></div>
+        <div class="row"><label for="l2">l₂ <small>관절 2 → 손끝 끝</small></label><input type="number" id="l2" value="55" step="1"></div>
+        <div class="row"><label for="b">뼈대 폭 b</label><input type="number" id="b" value="30" step="1"></div>
+      </fieldset>
+      <fieldset><legend>물체</legend>
+        <div class="row"><label for="R">원통 반경 R</label><input type="number" id="R" value="15" step="0.5"></div>
+        <div class="row"><label for="mu">마찰계수 μ</label><input type="number" id="mu" value="0.5" step="0.05"></div>
+      </fieldset>
+      <fieldset><legend>관절 한계 [°]</legend>
+        <div class="row"><label for="th1min">θ₁ 최소 <small>바깥으로 벌림</small></label><input type="number" id="th1min" value="-45" step="5"></div>
+        <div class="row"><label for="th1max">θ₁ 최대</label><input type="number" id="th1max" value="90" step="5"></div>
+        <div class="row"><label for="th2min">θ₂ 최소</label><input type="number" id="th2min" value="0" step="5"></div>
+        <div class="row"><label for="th2max">θ₂ 최대</label><input type="number" id="th2max" value="150" step="5"></div>
+      </fieldset>
+      <fieldset><legend>동작 방식</legend>
+        <select id="mode" aria-label="동작 방식">
+          <option value="tip" selected>손끝 사이에서 시작 → 손등 깊숙이</option>
+          <option value="linear">한 번에 굴리기 (왼손이 위에서 걸고 시작)</option>
+          <option value="staged">손바닥에서 시작 → 손등 (2단계)</option>
+        </select>
+      </fieldset>
+      <fieldset class="m-linear"><legend>접촉 경로 [mm]</legend>
+        <div class="row"><label for="rStartL">오른손 시작 <small>링크 1 손바닥, 관절 1에서</small></label><input type="number" id="rStartL" value="60" step="1"></div>
+        <div class="row"><label for="lDors">왼손 시작 <small>링크 2 손등, 관절 2에서</small></label><input type="number" id="lDors" value="25" step="1"></div>
+        <div class="row"><label for="rDors">오른손 도착 <small>링크 2 손등, 관절 2에서</small></label><input type="number" id="rDors" value="25" step="1"></div>
+        <div class="row"><label for="lEndL">왼손 도착 <small>링크 1 손바닥, 관절 1에서</small></label><input type="number" id="lEndL" value="60" step="1"></div>
+      </fieldset>
+      <fieldset class="m-tip"><legend>접촉 경로 [mm]</legend>
+        <div class="row"><label for="rTip">오른손 시작 <small>링크 2 손바닥, 관절 2에서</small></label><input type="number" id="rTip" value="37" step="1"></div>
+        <div class="row"><label for="lTip">왼손 시작 <small>링크 2 손바닥, 관절 2에서</small></label><input type="number" id="lTip" value="42" step="1"></div>
+        <div class="row"><label for="rTipEnd">오른손 도착 <small>링크 2 손등, 관절 2에서 (작을수록 깊이)</small></label><input type="number" id="rTipEnd" value="5" step="1"></div>
+        <button type="button" id="tipPreset">추천값 넣기 (d 110 · 112/60 · Ø45 · θ₂ 180°)</button>
+      </fieldset>
+      <fieldset class="m-staged" hidden><legend>접촉 경로 [mm]</legend>
+        <div class="row"><label for="lStart">왼손 시작 <small>링크 2 손바닥, 관절 2에서</small></label><input type="number" id="lStart" value="20" step="1"></div>
+        <div class="row"><label for="rStart">오른손 시작 <small>링크 1 손바닥, 관절 1에서</small></label><input type="number" id="rStart" value="45" step="1"></div>
+        <div class="row"><label for="lEnd">왼손 도착 <small>링크 1 손바닥, 관절 1에서</small></label><input type="number" id="lEnd" value="45" step="1"></div>
+        <div class="row"><label for="rEnd">오른손 도착 <small>링크 2 손바닥, 관절 2에서</small></label><input type="number" id="rEnd" value="20" step="1"></div>
+        <label class="chk"><input type="checkbox" id="dorsal" checked><span>2단계: 오른손 손끝을 넘어 손등까지</span></label>
+        <div class="row"><label for="dorsalA">손등 목표 <small>링크 2 손등, 관절 2에서</small></label><input type="number" id="dorsalA" value="20" step="1"></div>
+        <label class="chk"><input type="checkbox" id="knee" checked><span>관절 2를 지날 때 그 손가락을 펴는 쪽을 선호</span></label>
+      </fieldset>
+      <button type="submit" class="primary" id="run">경로 계산</button>
+      <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    </form>
+
+    <div class="main">
+      <section class="stage" aria-label="애니메이션">
+        <div class="verdicts" id="verdicts"></div>
+        <canvas id="scene" width="900" height="783" role="img" aria-label="두 손가락과 원통의 단면"></canvas>
+        <div class="bar">
+          <button type="button" id="play">재생</button>
+          <input type="range" id="scrub" min="0" max="0" value="0" aria-label="프레임">
+          <select id="speed" aria-label="재생 속도"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+          <span class="phase" id="phase">계산 중…</span>
+        </div>
+      </section>
+      <div class="panels">
+        <div class="card"><h2>현재 프레임</h2><table id="state"></table></div>
+        <div class="card"><h2>누적 미끄럼 [mm]</h2><canvas class="chart" id="cSlip" width="600" height="150"></canvas>
+          <div class="legend"><span><i class="sw" style="background:var(--left)"></i>왼손 접촉</span><span><i class="sw" style="background:var(--right)"></i>오른손 접촉</span><span>세로 점선 = 단계 경계</span></div>
+          <h2 style="margin-top:12px">관절각 [°]</h2><canvas class="chart" id="cAng" width="600" height="150"></canvas>
+          <div class="legend"><span><i class="sw" style="background:var(--left)"></i>왼손 θ₁</span><span><i class="sw" style="background:var(--left);opacity:.5"></i>왼손 θ₂</span><span><i class="sw" style="background:var(--right)"></i>오른손 θ₁</span><span><i class="sw" style="background:var(--right);opacity:.5"></i>오른손 θ₂</span></div>
+        </div>
+      </div>
+      <div class="notes">
+        <p><b>모델.</b> 운동 평면 안의 준정적 해석이고 중력은 넣지 않았습니다. 물체는 두 접촉점 사이를 미는 힘으로만 잡히므로, 두 접촉점을 잇는 선이 양쪽 마찰 원뿔(±atan μ) 안에 있어야 합니다. 손가락 외형은 폭 b의 뼈대에 관절 2와 손끝을 반경 b/2 원호로 이은 형상입니다. 링크 1의 손바닥면 중 등판 너머 구간은 ㄷ자 팔 모서리로 봅니다(원통 길이가 팔 간격보다 길다고 가정).</p>
+        <p><b>미끄럼.</b> 매 프레임 접촉점에 있던 물체 쪽 점과 손가락 쪽 점이 접선 방향으로 얼마나 벌어졌는지로 계산합니다. 손바닥이 오목하게 꺾인 관절 2를 지날 때는 접촉점이 반대쪽 면으로 옮겨 가며, 이는 미끄럼이 아니라 접촉 전환입니다.</p>
+        <p><b>구름 예산.</b> 두 접촉이 모두 미끄럼 없이 구르면, 물체 둘레 위 두 접촉점의 간격 변화가 R·dΔ = du<sub>R</sub> + du<sub>L</sub> 로 묶입니다(u는 각 손가락에서 손끝 방향 거리). 간격은 마찰 원뿔 때문에 최대 2·atan μ만 줄일 수 있으므로, 오른손이 손등까지 가는 거리를 왼손이 손끝에서 손바닥 아래쪽으로 내려가는 거리로 거의 그대로 갚아야 합니다. 이 여유보다 길면 미끄럼이나 다시 쥐기가 필요합니다.</p>
+        <p><b>계산.</b> 프레임마다 오른손 접촉 위치를 목표대로 옮기면서 접촉 유지, 미끄럼 0, 관절 한계, 마찰 원뿔, 간섭을 가중 최소제곱으로 풉니다(Levenberg–Marquardt). 미끄럼 0으로 풀리지 않는 프레임은 한쪽 또는 양쪽의 미끄럼을 허용해 다시 풀고, 그 프레임의 접촉점을 주황색으로 표시합니다.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="core-src" type="text/plain">// In-hand rolling planner for two planar 2-DOF fingers (quasi-static, no gravity in the plane).
+// Frame: joint-1 axes at (+-d/2, 0), fingers point +y when straight, positive angles flex toward the other finger.
+const D2R = Math.PI / 180;
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+const len = a => Math.hypot(a[0], a[1]);
+const rot = (v, t) => { const c = Math.cos(t), s = Math.sin(t); return [c * v[0] - s * v[1], s * v[0] + c * v[1]]; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function finger(P, side, t1, t2) {
+  const s = side === 0 ? 1 : -1, T1 = t1 * D2R, T2 = (t1 + t2) * D2R, h = P.b / 2;
+  const e1 = [s * Math.sin(T1), Math.cos(T1)], e2 = [s * Math.sin(T2), Math.cos(T2)];
+  const n1 = [s * Math.cos(T1), -Math.sin(T1)], n2 = [s * Math.cos(T2), -Math.sin(T2)];
+  const a1 = [side === 0 ? -P.d / 2 : P.d / 2, 0], a2 = add(a1, mul(e1, P.l1)), tc = add(a2, mul(e2, P.l2 - h));
+  const g = { side, s, a1, a2, e1, e2, n1, n2, tc, h, t2: t2 * D2R };
+  g.shapes = [
+    { k: "rect", link: 1, o: a1, e: e1, n: n1, a0: -P.mtop, a1: P.l1, h },
+    { k: "circ", link: 1, c: a2, r: h, id: "K" },
+    { k: "rect", link: 2, o: a2, e: e2, n: n2, a0: 0, a1: P.l2 - h, h },
+    { k: "circ", link: 2, c: tc, r: h, id: "T" }];
+  return g;
+}
+function sdShape(p, S) {
+  if (S.k === "circ") {
+    const v = sub(p, S.c), L = len(v) || 1e-9, nn = mul(v, 1 / L);
+    return { d: L - S.r, cp: add(S.c, mul(nn, S.r)), nrm: nn };
+  }
+  const v = sub(p, S.o), x = dot(v, S.e), y = dot(v, S.n), ac = (S.a0 + S.a1) / 2, L = (S.a1 - S.a0) / 2;
+  const qx = Math.abs(x - ac) - L, qy = Math.abs(y) - S.h;
+  if (qx > 0 || qy > 0) {
+    const cx = clamp(x, S.a0, S.a1), cy = clamp(y, -S.h, S.h), cp = add(S.o, add(mul(S.e, cx), mul(S.n, cy)));
+    const w = sub(p, cp), d = len(w) || 1e-9;
+    return { d, cp, nrm: mul(w, 1 / d) };
+  }
+  if (qx > qy) { const cx = x > ac ? S.a1 : S.a0; return { d: qx, cp: add(S.o, add(mul(S.e, cx), mul(S.n, y))), nrm: mul(S.e, x > ac ? 1 : -1) }; }
+  const cy = y > 0 ? S.h : -S.h;
+  return { d: qy, cp: add(S.o, add(mul(S.e, x), mul(S.n, cy))), nrm: mul(S.n, y > 0 ? 1 : -1) };
+}
+function sdFinger(p, g) {
+  let best = null;
+  g.shapes.forEach((S, i) => { const r = sdShape(p, S); if (!best || r.d < best.d) { best = r; best.i = i; } });
+  return best;
+}
+// arc-length label along the outline: palmar link1 -> palmar link2 -> tip -> dorsal link2 -> knuckle -> dorsal link1
+function layout(P, g) {
+  const h = g.h, Lp1 = P.l1 - P.s0, Lp2 = P.l2 - h, Lt = Math.PI * h, Lk = h * Math.max(g.t2, 0);
+  const o = { P2: Lp1, T: Lp1 + Lp2 }; o.D2 = o.T + Lt; o.K = o.D2 + Lp2; o.D1 = o.K + Lk; o.end = o.D1 + Lp1;
+  return o;
+}
+function uLabel(P, g, i, cp) {
+  const O = layout(P, g), h = g.h, S = g.shapes[i];
+  if (i === 0) { const v = sub(cp, g.a1), x = dot(v, g.e1), y = dot(v, g.n1); return y >= 0 ? x - P.s0 : O.D1 + (P.l1 - x); }
+  if (i === 2) { const v = sub(cp, g.a2), x = dot(v, g.e2), y = dot(v, g.n2); return y >= 0 ? O.P2 + x : O.D2 + (P.l2 - h - x); }
+  if (i === 3) { const v = sub(cp, g.tc), ce = dot(v, g.e2), cn = dot(v, g.n2); if (ce < 0) return cn > 0 ? O.T : O.D2; return O.T + h * Math.atan2(ce, cn); }
+  const v = sub(cp, g.a2);
+  if (dot(v, g.n1) > 0 && dot(v, g.n2) > 0) return O.P2;
+  const psi = Math.atan2(dot(v, g.e1), -dot(v, g.n1));
+  return O.K + h * clamp(g.t2 - psi, 0, Math.max(g.t2, 0));
+}
+function describe(P, g, u) {
+  const O = layout(P, g), h = g.h;
+  if (u < O.P2) return ["링크 1 손바닥면", u + P.s0, "관절 1에서"];
+  if (u < O.T) return ["링크 2 손바닥면", u - O.P2, "관절 2에서"];
+  if (u < O.D2) return ["손끝 원호", (u - O.T) / h / D2R, "° (손바닥→손등)"];
+  if (u < O.K) return ["링크 2 손등면", P.l2 - h - (u - O.D2), "관절 2에서"];
+  if (u < O.D1) return ["관절 2 너클", u - O.K, "mm 원호"];
+  return ["링크 1 손등면", P.l1 - (u - O.D1), "관절 1에서"];
+}
+const linkFrame = (g, link) => link === 1 ? [g.a1, g.e1, g.n1] : [g.a2, g.e2, g.n2];
+function toBody(g, link, p) { const [o, e, n] = linkFrame(g, link), v = sub(p, o); return [dot(v, e), dot(v, n)]; }
+function toWorld(g, link, b) { const [o, e, n] = linkFrame(g, link); return add(o, add(mul(e, b[0]), mul(n, b[1]))); }
+
+function outlineSamples(P) {
+  // body-frame samples per link for collision tests
+  const h = P.b / 2, L1 = [], L2 = [];
+  for (let a = -P.mtop; a <= P.l1; a += 6) { L1.push([a, h]); L1.push([a, -h]); }
+  for (let a = 0; a <= P.l2 - h; a += 6) { L2.push([a, h]); L2.push([a, -h]); }
+  for (let k = -6; k <= 6; k++) { const t = k * 15 * D2R; L2.push([P.l2 - h + h * Math.sin(Math.PI / 2 - Math.abs(t)) * 0 + h * Math.cos(t), h * Math.sin(t)]); }
+  for (let k = 0; k < 12; k++) { const t = k * 30 * D2R; L1.push([P.l1 + h * Math.cos(t), h * Math.sin(t)]); }
+  return [L1, L2];
+}
+function obstacles(P) {
+  const out = [];
+  for (const sd of [0, 1]) {
+    const x = sd === 0 ? -P.d / 2 : P.d / 2, top = 26 + (sd === 1 ? 23 : 0);
+    out.push({ x0: x - 22, x1: x + 22, y0: -26, y1: -22, name: "브래킷" });
+    out.push({ x0: x - 40, x1: x + 40, y0: -top - 21, y1: -top, name: sd === 0 ? "센서 A" : "센서 B" });
+  }
+  out.push({ x0: P.d / 2 - 22, x1: P.d / 2 + 22, y0: -49, y1: -26, name: "스페이서" });
+  return out;
+}
+function sdBox(p, B) {
+  const cx = (B.x0 + B.x1) / 2, cy = (B.y0 + B.y1) / 2, qx = Math.abs(p[0] - cx) - (B.x1 - B.x0) / 2, qy = Math.abs(p[1] - cy) - (B.y1 - B.y0) / 2;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0);
+}
+
+function evalState(P, x) {
+  const gL = finger(P, 0, x[0], x[1]), gR = finger(P, 1, x[2], x[3]), p = [x[4], x[5]];
+  const mk = g => { const c = sdFinger(p, g); c.link = g.shapes[c.i].link; c.u = uLabel(P, g, c.i, c.cp); return c; };
+  return { gL, gR, p, phi: x[6] * D2R, cL: mk(gL), cR: mk(gR) };
+}
+function slipOf(prev, st, which) {
+  // tangential displacement of the object's material point relative to the finger's material point at the old contact
+  const cO = which === 0 ? prev.cL : prev.cR, gO = which === 0 ? prev.gL : prev.gR, gN = which === 0 ? st.gL : st.gR;
+  const cN = which === 0 ? st.cL : st.cR;
+  const fN = toWorld(gN, cO.link, toBody(gO, cO.link, cO.cp));
+  const oN = add(st.p, rot(sub(cO.cp, prev.p), st.phi - prev.phi));
+  const t = [-cN.nrm[1], cN.nrm[0]];
+  return dot(sub(oN, fN), t);
+}
+function frictionExcess(P, st) {
+  const k0 = sub(st.cR.cp, st.cL.cp), L = len(k0) || 1e-9, k = mul(k0, 1 / L);
+  const nL = st.cL.nrm, nR = st.cR.nrm;   // outward finger normals = push direction into the object
+  const aL = Math.acos(clamp(dot(k, nL), -1, 1)) / D2R, aR = Math.acos(clamp(-dot(k, nR), -1, 1)) / D2R;
+  const lim = Math.atan(P.mu) / D2R;
+  return { aL, aR, lim, eL: Math.max(0, aL - lim), eR: Math.max(0, aR - lim) };
+}
+function penalties(P, st, SAMP, OBS) {
+  let col = 0, minClr = 1e9;
+  for (const [gA, gB] of [[st.gL, st.gR], [st.gR, st.gL]]) {
+    for (const link of [1, 2]) for (const b of SAMP[link - 1]) {
+      const w = toWorld(gA, link, b), d = sdFinger(w, gB).d;
+      if (d < minClr) minClr = d;
+      if (d < P.clr) col += (P.clr - d) ** 2;
+      for (const B of OBS) { const db = sdBox(w, B); if (db < 0.5) col += (0.5 - db) ** 2; }
+    }
+  }
+  for (const g of [st.gL, st.gR]) {
+    const S = { k: "rect", o: g.a1, e: g.e1, n: g.n1, a0: -P.mtop, a1: P.hbot + P.tweb, h: g.h };
+    for (const b of SAMP[1]) { const d = sdShape(toWorld(g, 2, b), S).d; if (d < P.clr) col += (P.clr - d) ** 2; }
+  }
+  let obj = 0;
+  for (const B of OBS) { const db = sdBox(st.p, B) - P.R; if (db < 1) obj += (1 - db) ** 2; }
+  for (const g of [st.gL, st.gR]) { const B = { x0: g.a1[0] - 12, x1: g.a1[0] + 12, y0: -22, y1: 12 }; const db = sdBox(st.p, B) - P.R; if (db < 1) obj += (1 - db) ** 2; }
+  return { col: Math.sqrt(col), obj: Math.sqrt(obj), minClr };
+}
+function residuals(P, x, ctx) {
+  const st = evalState(P, x), r = [], W = ctx.W;
+  r.push(W.c * (st.cL.d - P.R), W.c * (st.cR.d - P.R));
+  r.push(W.tR * (st.cR.u - ctx.uR), W.tL * (st.cL.u - ctx.uL));
+  if (ctx.prev) {
+    r.push(W.sL * slipOf(ctx.prev, st, 0), W.sR * slipOf(ctx.prev, st, 1));
+    for (let i = 0; i < 7; i++) { const dv = Math.abs(x[i] - ctx.xp[i]), cap = i < 4 ? 3 : i < 6 ? 2 : 20; r.push(W.sm * (x[i] - ctx.xp[i]), 20 * Math.max(0, dv - cap)); }
+  }
+  const lim = [[P.th1min, P.th1max], [P.th2min, P.th2max]];
+  for (let i = 0; i < 4; i++) { const [lo, hi] = lim[i % 2]; r.push(W.lim * Math.max(0, lo - x[i]), W.lim * Math.max(0, x[i] - hi)); }
+  const fe = frictionExcess(P, st); r.push(W.fc * fe.eL, W.fc * fe.eR);
+  if (W.fm) r.push(W.fm * Math.max(0, fe.aL - P.fcFrac * fe.lim), W.fm * Math.max(0, fe.aR - P.fcFrac * fe.lim));
+  const pn = penalties(P, st, ctx.SAMP, ctx.OBS); r.push(W.col * pn.col, W.col * pn.obj);
+  if (ctx.yMin !== undefined) r.push(W.up * Math.max(0, ctx.yMin - st.p[1]));
+  if (ctx.goal) for (let i = 0; i < 6; i++) r.push(ctx.goalW * (x[i] - ctx.goal[i]));
+  for (const [c, g, i2] of [[st.cL, st.gL, 1], [st.cR, st.gR, 3]]) {
+    const O = layout(P, g), w = Math.max(0, 1 - Math.abs(c.u - O.P2) / (1.5 * P.R));
+    r.push(W.knee * w * Math.max(0, x[i2]));
+  }
+  for (const c of [st.cL, st.cR]) if (c.i === 0) { const x0 = dot(sub(c.cp, (c === st.cL ? st.gL : st.gR).a1), (c === st.cL ? st.gL : st.gR).e1); if (x0 < P.s0) r.push(W.lim * (P.s0 - x0)); else r.push(0); } else r.push(0);
+  return r;
+}
+const sq = r => r.reduce((a, v) => a + v * v, 0);
+function solveLin(A, b) {
+  const n = b.length, M = A.map((row, i) => [...row, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let pv = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[pv][c])) pv = r;
+    [M[c], M[pv]] = [M[pv], M[c]]; const d = M[c][c] || 1e-12;
+    for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / d; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+  }
+  return M.map((row, i) => row[n] / (row[i] || 1e-12));
+}
+function lm(P, x0, ctx, iters) {
+  let x = x0.slice(), r = residuals(P, x, ctx), f = sq(r), lam = 1e-2;
+  for (let it = 0; it < iters; it++) {
+    const J = []; const hstep = 1e-4;
+    for (let j = 0; j < 7; j++) { const xx = x.slice(); xx[j] += hstep; const rr = residuals(P, xx, ctx); J.push(rr.map((v, i) => (v - r[i]) / hstep)); }
+    const A = [...Array(7)].map((_, i) => [...Array(7)].map((_, j) => J[i].reduce((a, v, k) => a + v * J[j][k], 0)));
+    const g = [...Array(7)].map((_, i) => J[i].reduce((a, v, k) => a + v * r[k], 0));
+    let improved = false;
+    for (let tries = 0; tries < 8; tries++) {
+      const AA = A.map((row, i) => row.map((v, j) => v + (i === j ? lam * (1 + A[i][i]) : 0)));
+      const dx = solveLin(AA, g.map(v => -v)), xn = x.map((v, i) => v + clamp(dx[i], -15, 15));
+      const rn = residuals(P, xn, ctx), fn = sq(rn);
+      if (fn < f) { x = xn; r = rn; f = fn; lam = Math.max(lam / 3, 1e-6); improved = true; break; }
+      lam *= 4;
+    }
+    if (!improved || f < 1e-10) break;
+  }
+  return { x, f };
+}
+const smooth = t => t * t * (3 - 2 * t);
+function plan(P) {
+  const SAMP = outlineSamples(P), OBS = obstacles(P), h = P.b / 2;
+  const g0 = finger(P, 0, 0, 0), O = layout(P, g0);
+  const uR0 = P.rStart - P.s0, uR1 = O.P2 + P.rEnd, uL0 = O.P2 + P.lStart, uL1 = P.lEnd - P.s0;
+  let uR2 = O.D2 + (P.l2 - h - P.dorsalA);
+  if (P.custom) { Object.assign(P, { dorsal: false }); }
+  const cu = P.custom;
+  const Wbase = { c: 40, tR: 4, tL: P.wTL ?? 0.15, sL: P.wSL ?? 40, sR: 40, sm: 0.03, lim: 6, fc: 0.6, col: 8, up: P.upW || 2, fm: P.fcFrac ? 0.15 : 0, knee: P.knee ? 0.4 : 0 };
+  // initial grasp: multistart
+  let best = null;
+  const ctx0 = { W: { ...Wbase, tL: 4 }, uR: cu ? cu.uR0 : uR0, uL: cu ? cu.uL0 : uL0, SAMP, OBS };
+  for (const a of [0, 15, 30]) for (const b of (cu ? [30, 80, 110, 140] : [30, 55, 80])) for (const c of [-10, 5, 20]) for (const dd of [0, 25]) {
+    const gR = finger(P, 1, c, dd), gL = finger(P, 0, a, b);
+    const pR = toWorld(gR, 1, [P.rStart ?? 45, h + P.R]), pL = toWorld(gL, 2, [P.lStart ?? 20, h + P.R]);
+    const x0 = [a, b, c, dd, (pR[0] + pL[0]) / 2, (pR[1] + pL[1]) / 2, 0];
+    const res = lm(P, x0, ctx0, 40);
+    if (!best || res.f < best.f) best = res;
+  }
+  let x = lm(P, best.x, ctx0, 80).x;
+  const frames = [];
+  let st = evalState(P, x);
+  const push = (x, st, phase, sl, relaxed) => {
+    const fe = frictionExcess(P, st), pn = penalties(P, st, SAMP, OBS);
+    frames.push({ x: x.slice(), phase, slipL: sl[0], slipR: sl[1], relaxed, uL: st.cL.u, uR: st.cR.u,
+      gapL: st.cL.d - P.R, gapR: st.cR.d - P.R, fe, minClr: pn.minClr, col: pn.col, obj: pn.obj });
+  };
+  push(x, st, 0, [0, 0], "");
+  frames[0].targets = cu ? { uR0: cu.uR0, uR1: cu.uR1, uR2: cu.uR1, uL0: cu.uL0, uL1: cu.uL1 } : { uR0, uR1, uR2, uL0, uL1 };
+  const segs = cu ? [[1, P.N1, cu.uR0, cu.uR1, cu.uL0, cu.uL1]] : [[1, P.N1, uR0, uR1, uL0, uL1]];
+  if (P.dorsal) segs.push([2, P.N2, uR1, uR2, uL1, uL1]);
+  let yRef = 0, stop = null;
+  for (const [phase, N, ra, rb, la, lb] of segs) {
+    yRef = st.p[1];
+    let lag = 0;
+    if (stop) break;
+    for (let k = 1; k <= N; k++) {
+      const s = smooth(k / N), uR = ra + (rb - ra) * s, uL = la + (lb - la) * s;
+      const trial = (W, tag) => {
+        const ctx = { W, uR, uL, prev: st, xp: x, SAMP, OBS, yMin: phase === 2 && P.keepUp ? yRef : undefined };
+        const res = lm(P, x, ctx, 25), s2 = evalState(P, res.x);
+        const sl = [slipOf(st, s2, 0), slipOf(st, s2, 1)];
+        const fe = frictionExcess(P, s2), pn = penalties(P, s2, SAMP, OBS);
+        const viol = Math.abs(s2.cL.d - P.R) + Math.abs(s2.cR.d - P.R) + 0.2 * (fe.eL + fe.eR) + pn.col + pn.obj
+          + Math.abs(s2.cR.u - uR) * 0.2;
+        return { res, s2, sl, viol, tag };
+      };
+      let t = trial(Wbase, "");
+      const bad = tt => tt.viol > 0.3 || Math.abs(tt.sl[0]) + Math.abs(tt.sl[1]) > 0.03;
+      if (bad(t)) {
+        const alt = [trial({ ...Wbase, sL: 0.3 }, "L"), trial({ ...Wbase, sR: 0.3 }, "R"), trial({ ...Wbase, sL: 0.3, sR: 0.3 }, "LR")];
+        for (const a of alt) if (a.viol + 0.5 * (Math.abs(a.sl[0]) + Math.abs(a.sl[1])) < t.viol + 0.5 * (Math.abs(t.sl[0]) + Math.abs(t.sl[1])) - 1e-3) t = a;
+      }
+      // stop the phase at the last valid frame instead of animating through a violation
+      const fe2 = frictionExcess(P, t.s2), pn2 = penalties(P, t.s2, SAMP, OBS);
+      const lim = [[P.th1min, P.th1max], [P.th2min, P.th2max]], limEx = Math.max(...t.res.x.slice(0, 4).map((v, i) => Math.max(lim[i % 2][0] - v, v - lim[i % 2][1], 0)));
+      const gap = Math.max(Math.abs(t.s2.cL.d - P.R), Math.abs(t.s2.cR.d - P.R));
+      lag = Math.abs(t.s2.cR.u - uR) > 10 ? lag + 1 : 0;
+      const why = pn2.col > 0.3 ? "손가락끼리 또는 손가락과 베이스가 간섭" : pn2.obj > 0.3 ? "물체가 베이스·브래킷에 간섭"
+        : gap > 0.3 ? "접촉 유지 불가" : limEx > 2 ? "관절 한계 도달" : Math.max(fe2.eL, fe2.eR) > 8 ? "마찰 원뿔을 크게 벗어남" : lag > 25 ? "목표 접촉 위치를 따라가지 못함" : null;
+      if (why) { stop = { phase, frame: frames.length, why }; break; }
+      x = t.res.x; st = t.s2;
+      push(x, st, phase, t.sl, t.tag);
+      if (P.onProgress) P.onProgress(frames.length, 1 + P.N1 + (P.dorsal ? P.N2 : 0));
+    }
+  }
+  frames[0].stop = stop;
+  return { frames, O, SAMP, OBS };
+}
+if (typeof module !== "undefined") module.exports = { slipOf, plan, finger, evalState, describe, layout, obstacles, D2R, lm, residuals, frictionExcess, penalties, outlineSamples, toWorld };
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const core = (() => { const m = { exports: {} }; new Function("module", $("core-src").textContent)(m); return m.exports; })();
+const syncMode = () => { const m = $("mode").value; for (const k of ["linear", "staged", "tip"]) document.querySelectorAll(".m-" + k).forEach(e => e.hidden = m !== k); };
+const tipPreset = () => { for (const [k, v] of [["d", 110], ["l1", 112], ["l2", 60], ["R", 22.5], ["th2max", 180], ["rTip", 37], ["lTip", 42], ["rTipEnd", 5]]) $(k).value = v; };
+$("tipPreset").addEventListener("click", () => { tipPreset(); run(); });
+if ($("mode").value === "tip") tipPreset();
+$("mode").addEventListener("change", () => { syncMode(); run(); }); syncMode();
+const workerSrc = $("core-src").textContent + `
+self.onmessage = e => { const P = e.data; P.onProgress = (k, n) => { if (k % 4 === 0) self.postMessage({ type: "p", k, n }); };
+  try { const r = plan(P); self.postMessage({ type: "done", frames: r.frames }); } catch (err) { self.postMessage({ type: "err", msg: String(err) }); } };`;
+let worker = null, P = null, F = [], cur = 0, playing = false, last = 0, acc = 0;
+
+function readP() {
+  const v = id => parseFloat($(id).value);
+  const p = { d: v("d"), l1: v("l1"), l2: v("l2"), b: v("b"), mtop: 11.25, hbot: 35.25, tweb: 4, R: v("R"), mu: v("mu"),
+    th1min: v("th1min"), th1max: v("th1max"), th2min: v("th2min"), th2max: v("th2max"), s0: 10, clr: 2, fcFrac: 0.85,
+    rStart: v("rStart"), rEnd: v("rEnd"), lStart: v("lStart"), lEnd: v("lEnd"), dorsal: $("dorsal").checked, dorsalA: v("dorsalA"),
+    knee: $("knee").checked, keepUp: true, upW: 15, N1: 120, N2: 160, custom: null };
+  if ($("mode").value === "linear") {
+    // one continuous roll: right goes palm -> tip -> back while left goes back -> tip -> palm
+    const O = core.layout(p, core.finger(p, 0, 0, 0)), h = p.b / 2;
+    p.custom = { uR0: v("rStartL") - p.s0, uR1: O.D2 + (p.l2 - h - v("rDors")), uL0: O.D2 + (p.l2 - h - v("lDors")), uL1: v("lEndL") - p.s0 };
+    p.N1 = 260; p.dorsal = false;
+  }
+  if ($("mode").value === "tip") {
+    // object pinched between both distal palms -> right contact rolls over its fingertip deep onto its back; left rolls down its palm
+    const O = core.layout(p, core.finger(p, 0, 0, 0)), h = p.b / 2;
+    p.custom = { uR0: O.P2 + v("rTip"), uR1: O.D2 + (p.l2 - h - v("rTipEnd")), uL0: O.P2 + v("lTip"), uL1: 30 };
+    p.rStart = 40; p.lStart = v("lTip"); p.N1 = 260; p.dorsal = false; p.knee = false; p.clr = 3;
+  }
+  return p;
+}
+function run() {
+  if (worker) worker.terminate();
+  P = readP(); playing = false; $("play").textContent = "재생"; $("run").disabled = true; $("phase").textContent = "계산 중…";
+  worker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: "text/javascript" })));
+  worker.onmessage = e => {
+    const m = e.data;
+    if (m.type === "p") { $("prog").style.width = (100 * m.k / m.n).toFixed(1) + "%"; return; }
+    $("run").disabled = false; $("prog").style.width = "0%";
+    if (m.type === "err") { $("phase").textContent = "계산 실패: " + m.msg; return; }
+    F = m.frames; let cs = [0, 0]; F.forEach(f => { cs[0] += Math.abs(f.slipL); cs[1] += Math.abs(f.slipR); f.cs = cs.slice(); });
+    $("scrub").max = F.length - 1; cur = 0; $("scrub").value = 0; summarize(); draw(); charts(); playing = true; $("play").textContent = "일시정지";
+  };
+  worker.postMessage(P);
+}
+
+const fmt = (v, d = 1) => (Math.abs(v) < 0.05 && d === 1 ? 0 : v).toFixed(d);
+function descr(side, f) {
+  const st = core.evalState(P, f.x), g = side === 0 ? st.gL : st.gR, u = side === 0 ? f.uL : f.uR, [name, val, unit] = core.describe(P, g, u);
+  return unit.startsWith("°") ? `${name} ${fmt(val, 0)}${unit}` : `${name} · ${unit} ${fmt(val)} mm`;
+}
+function summarize() {
+  const out = [], ph = k => F.filter(f => f.phase === k), T = F[0].targets, stop = F[0].stop;
+  for (const k of [1, 2]) {
+    const s = ph(k), name = P.custom ? ($("mode").value === "tip" ? "손끝 사이 → 손등" : "한 번에 굴리기") : k === 1 ? "1단계 손바닥 굴리기" : "2단계 손등으로";
+    if (!s.length) { if (k === 2 && P.dorsal) out.push(`<span class="chip bad"><b>${name}</b> 시작 못 함</span>`); continue; }
+    const sl = [s.reduce((a, f) => a + Math.abs(f.slipL), 0), s.reduce((a, f) => a + Math.abs(f.slipR), 0)];
+    const fr = Math.max(...s.map(f => Math.max(f.fe.eL, f.fe.eR)));
+    const pure = sl[0] + sl[1] < 0.5;
+    out.push(`<span class="chip ${pure ? "ok" : "warn"}"><b>${name}</b> ${pure ? "미끄럼 없이 구름" : `미끄럼 왼손 ${fmt(sl[0])} · 오른손 ${fmt(sl[1])} mm`}</span>`);
+    if (fr > 1.5) out.push(`<span class="chip warn">${name}: 마찰 원뿔 초과 최대 ${fmt(fr, 0)}°</span>`);
+    const last = s[s.length - 1], goal = k === 1 ? T.uR1 : T.uR2;
+    if (Math.abs(last.uR - goal) > 3) out.push(`<span class="chip bad">${name}: 오른손 ${descr(1, last)}까지 진행</span>`);
+    if (stop && stop.phase === k) out.push(`<span class="chip bad">${name}: 멈춤 · ${stop.why}</span>`);
+  }
+  if (P.dorsal) {
+    const need = T.uR2 - T.uR0, avail = T.uL0 + P.R * 2 * Math.atan(P.mu);
+    out.push(`<span class="chip ${need <= avail ? "ok" : "warn"}">순수 구름 예산: 오른손 이동 ${fmt(need, 0)} mm · 왼손 여유 약 ${fmt(avail, 0)} mm</span>`);
+  }
+  $("verdicts").innerHTML = out.join("");
+}
+
+// ---------- drawing ----------
+const VIEW = { x0: -140, x1: 140, y0: -85, y1: 205 };
+function fitCanvas(c) {
+  const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = Math.max(200, Math.round(r.width * dpr)), h = Math.round(w / (c.id === "scene" ? 1.15 : r.width / Math.max(r.height, 1)));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  return dpr;
+}
+function draw() {
+  const c = $("scene"), dpr = fitCanvas(c), ctx = c.getContext("2d"), W = c.width, H = c.height;
+  const s = Math.min(W / (VIEW.x1 - VIEW.x0), H / (VIEW.y1 - VIEW.y0)), ox = W / 2 - s * (VIEW.x0 + VIEW.x1) / 2, oy = H / 2 + s * (VIEW.y0 + VIEW.y1) / 2;
+  const X = p => [ox + s * p[0], oy - s * p[1]];
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = css("--sheet"); ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+  for (let x = -140; x <= 140; x += 10) { const [a] = X([x, 0]); ctx.beginPath(); ctx.moveTo(a, 0); ctx.lineTo(a, H); ctx.stroke(); }
+  for (let y = -80; y <= 200; y += 10) { const [, b] = X([0, y]); ctx.beginPath(); ctx.moveTo(0, b); ctx.lineTo(W, b); ctx.stroke(); }
+  ctx.fillStyle = css("--muted"); ctx.font = `${11 * dpr}px ${css("--f-num")}`; ctx.fillText("격자 10 mm", 8 * dpr, H - 8 * dpr);
+  if (!P) return;
+  for (const B of core.obstacles(P)) {
+    const [a, b] = X([B.x0, B.y1]), [e, d] = X([B.x1, B.y0]);
+    ctx.fillStyle = css("--hw-fill"); ctx.strokeStyle = css("--hw"); ctx.lineWidth = 1 * dpr; ctx.fillRect(a, b, e - a, d - b); ctx.strokeRect(a, b, e - a, d - b);
+  }
+  ctx.fillStyle = css("--muted"); ctx.font = `${11 * dpr}px ${css("--f-ui")}`;
+  const lab = (t, p) => { const [a, b] = X(p); ctx.fillText(t, a, b); };
+  lab("센서 A", [-P.d / 2 - 37, -40]); lab("센서 B (+23 mm)", [P.d / 2 - 37, -63]);
+  if (!F.length) return;
+  const f = F[cur], st = core.evalState(P, f.x);
+  // object trace
+  ctx.lineWidth = 1.2 * dpr; ctx.setLineDash([2 * dpr, 3 * dpr]); ctx.strokeStyle = css("--muted"); ctx.beginPath();
+  F.forEach((g, i) => { const [a, b] = X([g.x[4], g.x[5]]); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = css("--obj"); ctx.beginPath();
+  F.slice(0, cur + 1).forEach((g, i) => { const [a, b] = X([g.x[4], g.x[5]]); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.stroke();
+  for (const [g, col, fill] of [[st.gL, css("--left"), css("--left-fill")], [st.gR, css("--right"), css("--right-fill")]]) drawFinger(ctx, X, s, dpr, g, col, fill);
+  // object
+  const [pc, pr] = X(st.p);
+  ctx.fillStyle = css("--obj-fill"); ctx.strokeStyle = css("--obj"); ctx.lineWidth = 1.5 * dpr;
+  ctx.beginPath(); ctx.arc(pc, pr, s * P.R, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 1.2 * dpr;
+  for (const k of [0, Math.PI / 2]) { const a = st.phi + k; ctx.beginPath(); ctx.moveTo(pc - s * P.R * Math.cos(a), pr + s * P.R * Math.sin(a)); ctx.lineTo(pc + s * P.R * Math.cos(a), pr - s * P.R * Math.sin(a)); ctx.stroke(); }
+  ctx.fillStyle = css("--obj"); ctx.beginPath(); ctx.arc(pc + s * P.R * 0.7 * Math.cos(st.phi), pr - s * P.R * 0.7 * Math.sin(st.phi), 3 * dpr, 0, 7); ctx.fill();
+  // friction cones + chord
+  const lim = Math.atan(P.mu), inCone = f.fe.eL <= 0.5 && f.fe.eR <= 0.5;
+  for (const [cc, col] of [[st.cL, css("--left")], [st.cR, css("--right")]]) {
+    const base = Math.atan2(cc.nrm[1], cc.nrm[0]), L = 22, [a, b] = X(cc.cp);
+    ctx.fillStyle = col; ctx.globalAlpha = 0.16; ctx.beginPath(); ctx.moveTo(a, b);
+    for (let t = -lim; t <= lim + 1e-9; t += lim / 8) { const q = [cc.cp[0] + L * Math.cos(base + t), cc.cp[1] + L * Math.sin(base + t)]; const [qa, qb] = X(q); ctx.lineTo(qa, qb); }
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  { const [a, b] = X(st.cL.cp), [e, d] = X(st.cR.cp); ctx.strokeStyle = inCone ? css("--ok") : css("--bad"); ctx.lineWidth = 1.5 * dpr; ctx.setLineDash([5 * dpr, 4 * dpr]);
+    ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(e, d); ctx.stroke(); ctx.setLineDash([]); }
+  for (const [cc, slip] of [[st.cL, f.slipL], [st.cR, f.slipR]]) {
+    const [a, b] = X(cc.cp), moving = Math.abs(slip) > 0.02;
+    ctx.fillStyle = moving ? css("--warn") : css("--ink"); ctx.beginPath(); ctx.arc(a, b, (moving ? 5 : 3.5) * dpr, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = css("--left"); ctx.font = `600 ${12 * dpr}px ${css("--f-ui")}`; { const [a, b] = X([-P.d / 2 - 30, 8]); ctx.fillText("왼손", a, b); }
+  ctx.fillStyle = css("--right"); { const [a, b] = X([P.d / 2 + 12, 8]); ctx.fillText("오른손", a, b); }
+  panel();
+}
+function drawFinger(ctx, X, s, dpr, g, col, fill) {
+  const P_ = P, h = g.h, path = sh => {
+    ctx.beginPath();
+    if (sh.k === "circ") { const [a, b] = X(sh.c); ctx.arc(a, b, s * sh.r, 0, 7); return; }
+    const pts = [[sh.a0, sh.h], [sh.a1, sh.h], [sh.a1, -sh.h], [sh.a0, -sh.h]].map(([u, v]) => [sh.o[0] + sh.e[0] * u + sh.n[0] * v, sh.o[1] + sh.e[1] * u + sh.n[1] * v]);
+    pts.forEach((p, i) => { const [a, b] = X(p); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath();
+  };
+  ctx.strokeStyle = col; ctx.lineWidth = 3 * dpr; g.shapes.forEach(sh => { path(sh); ctx.stroke(); });
+  ctx.fillStyle = fill; g.shapes.forEach(sh => { path(sh); ctx.fill(); });
+  // solid part of link 1 (motor 1 + web); the rest of link 1 is the open U-bracket around motor 2
+  const solid = { k: "rect", o: g.a1, e: g.e1, n: g.n1, a0: -P_.mtop, a1: P_.hbot + P_.tweb, h };
+  ctx.globalAlpha = 0.35; ctx.fillStyle = col; path(solid); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.fillStyle = css("--sheet"); ctx.strokeStyle = col; ctx.lineWidth = 1.5 * dpr;
+  for (const p of [g.a1, g.a2]) { const [a, b] = X(p); ctx.beginPath(); ctx.arc(a, b, 4.5 * dpr, 0, 7); ctx.fill(); ctx.stroke(); }
+}
+function panel() {
+  const f = F[cur], names = P.custom ? ["초기 파지", $("mode").value === "tip" ? "손끝 사이 → 오른손 손등 깊숙이" : "한 번에 굴리기 · 손바닥 → 손끝 → 손등", ""] : ["초기 파지", "1단계 · 손바닥 굴리기", "2단계 · 손등으로"];
+  $("phase").innerHTML = `${names[f.phase]} <span class="num" style="color:var(--muted);font-weight:400">${cur}/${F.length - 1}</span>`;
+  const lim = f.fe.lim, rel = { "": "", L: " · 왼손 미끄럼 허용", R: " · 오른손 미끄럼 허용", LR: " · 양쪽 미끄럼 허용" }[f.relaxed];
+  $("state").innerHTML = `
+    <tr><th>왼손 접촉</th><td class="L">${descr(0, f)}</td></tr>
+    <tr><th>오른손 접촉</th><td class="R">${descr(1, f)}</td></tr>
+    <tr><th>관절각 θ₁ / θ₂</th><td class="num"><span style="color:var(--left)">${fmt(f.x[0])}° / ${fmt(f.x[1])}°</span> &nbsp; <span style="color:var(--right)">${fmt(f.x[2])}° / ${fmt(f.x[3])}°</span></td></tr>
+    <tr><th>물체 중심 · 회전</th><td class="num">(${fmt(f.x[4])}, ${fmt(f.x[5])}) mm · ${fmt(f.x[6], 0)}°</td></tr>
+    <tr><th>이번 프레임 미끄럼</th><td class="num">${fmt(f.slipL, 2)} / ${fmt(f.slipR, 2)} mm${rel}</td></tr>
+    <tr><th>누적 미끄럼</th><td class="num">${fmt(f.cs[0])} / ${fmt(f.cs[1])} mm</td></tr>
+    <tr><th>마찰 각도 (한계 ${fmt(lim, 0)}°)</th><td class="num" style="color:${Math.max(f.fe.eL, f.fe.eR) > 0.5 ? "var(--bad)" : "inherit"}">${fmt(f.fe.aL, 0)}° / ${fmt(f.fe.aR, 0)}°</td></tr>
+    <tr><th>손가락 사이 최소 간격</th><td class="num">${fmt(f.minClr)} mm</td></tr>`;
+  markCharts();
+}
+let chartCache = {};
+function charts() {
+  for (const [id, series, lo, hi] of [
+    ["cSlip", [[F.map(f => f.cs[0]), "--left", 1], [F.map(f => f.cs[1]), "--right", 1]], 0, null],
+    ["cAng", [[F.map(f => f.x[0]), "--left", 1], [F.map(f => f.x[1]), "--left", 0.45], [F.map(f => f.x[2]), "--right", 1], [F.map(f => f.x[3]), "--right", 0.45]], null, null]]) {
+    const c = $(id), dpr = fitCanvas(c), ctx = c.getContext("2d"), W = c.width, H = c.height, pad = { l: 38 * dpr, r: 8 * dpr, t: 8 * dpr, b: 18 * dpr };
+    let mn = lo ?? Math.min(...series.flatMap(s => s[0])), mx = hi ?? Math.max(...series.flatMap(s => s[0]));
+    if (mx - mn < 1) mx = mn + 1; const span = mx - mn; mn -= span * 0.05; mx += span * 0.05; if (lo === 0) mn = 0;
+    const xs = i => pad.l + (W - pad.l - pad.r) * i / (F.length - 1), ys = v => H - pad.b - (H - pad.t - pad.b) * (v - mn) / (mx - mn);
+    ctx.clearRect(0, 0, W, H); ctx.font = `${10 * dpr}px ${css("--f-num")}`; ctx.fillStyle = css("--muted"); ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+    const step = niceStep((mx - mn) / 4);
+    for (let v = Math.ceil(mn / step) * step; v <= mx; v += step) { ctx.beginPath(); ctx.moveTo(pad.l, ys(v)); ctx.lineTo(W - pad.r, ys(v)); ctx.stroke(); ctx.fillText(fmt(v, step < 1 ? 1 : 0), 2 * dpr, ys(v) + 3 * dpr); }
+    ctx.setLineDash([3 * dpr, 3 * dpr]); ctx.strokeStyle = css("--muted");
+    F.forEach((f, i) => { if (i && f.phase !== F[i - 1].phase) { ctx.beginPath(); ctx.moveTo(xs(i), pad.t); ctx.lineTo(xs(i), H - pad.b); ctx.stroke(); } }); ctx.setLineDash([]);
+    for (const [vals, col, a] of series) { ctx.strokeStyle = css(col); ctx.globalAlpha = a; ctx.lineWidth = 1.8 * dpr; ctx.beginPath(); vals.forEach((v, i) => i ? ctx.lineTo(xs(i), ys(v)) : ctx.moveTo(xs(i), ys(v))); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    chartCache[id] = { img: ctx.getImageData(0, 0, W, H), xs, pad, H };
+  }
+  markCharts();
+}
+function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function markCharts() {
+  for (const id in chartCache) { const C = chartCache[id], c = $(id), ctx = c.getContext("2d"); if (c.width !== C.img.width) continue;
+    ctx.putImageData(C.img, 0, 0); ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1.2 * (window.devicePixelRatio || 1);
+    ctx.beginPath(); ctx.moveTo(C.xs(cur), C.pad.t); ctx.lineTo(C.xs(cur), C.H - C.pad.b); ctx.stroke(); }
+}
+function tick(t) {
+  if (playing && F.length) {
+    acc += (t - last) * parseFloat($("speed").value) * 0.045; // ≈ 45 frames/s at 1×
+    const n = Math.floor(acc); if (n > 0) { acc -= n; cur = (cur + n) % F.length; $("scrub").value = cur; draw(); }
+  }
+  last = t; requestAnimationFrame(tick);
+}
+$("params").addEventListener("submit", e => { e.preventDefault(); run(); });
+$("play").addEventListener("click", () => { playing = !playing; $("play").textContent = playing ? "일시정지" : "재생"; });
+$("scrub").addEventListener("input", () => { cur = +$("scrub").value; playing = false; $("play").textContent = "재생"; draw(); });
+addEventListener("resize", () => { draw(); if (F.length) charts(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { draw(); if (F.length) charts(); });
+new MutationObserver(() => { draw(); if (F.length) charts(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+draw(); run(); requestAnimationFrame(tick);
+})();
+</script>
+
+</body></html>

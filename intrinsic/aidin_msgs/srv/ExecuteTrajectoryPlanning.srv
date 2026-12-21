@@ -1,0 +1,5 @@
+# add waypoint to the trajectory
+bool start_trajectory
+---
+# Return this zeros is successful or not
+bool bSucess

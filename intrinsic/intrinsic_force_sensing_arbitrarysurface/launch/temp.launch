@@ -1,0 +1,5 @@
+<?xml version="1.0" ?>
+<launch>
+  <rosparam command="load" file="$(find intrinsic_force_sensing_arbitrarysurface)/config/config.yaml" />
+  <node name="node_ifs" pkg="intrinsic_force_sensing_arbitrarysurface" type="main_ifs" output="screen" args="$(arg threshold)" />
+</launch>

@@ -1,0 +1,14 @@
+{
+  "scope": "Synthetic numerical consistency only; no physical sensor, no target-PC real-time benchmark, no hardware accuracy claim.",
+  "mesh_triangles": 9206,
+  "synthetic_point_contacts": 240,
+  "contacts_per_region": 80,
+  "known_face_recovered_in_all_trials": true,
+  "max_numerical_reconstruction_error_m": 2.881939084222627e-17,
+  "multiple_compressive_intersections_trials": 0,
+  "rigid_frame_rotation_and_moment_origin_shift": "passed",
+  "reported_wrench_sign_reversal": "passed",
+  "helper_preserves_input_arrays": true,
+  "reflection_transform_rejected": true,
+  "unconfigured_hardware_calibration_rejected": true
+}

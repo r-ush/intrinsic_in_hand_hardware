@@ -1,0 +1,4 @@
+<launch>
+  <rosparam command="load" file="$(find aidin_fts_interface)/config/fts_list.yaml" />
+  <node name="aidin_fts_interface" pkg="aidin_fts_interface" type="main_fts_interface.py" output="screen"/>
+</launch>

@@ -1,0 +1,10 @@
+#goal
+Header header
+aidin_msgs/CartesianTrajectoryPoint[] trajectories
+float64[] float_array_buffer
+---
+#result
+bool success
+---
+#feedback
+float64 percent

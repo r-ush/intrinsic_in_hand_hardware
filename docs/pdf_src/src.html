@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>카메라 없이 접촉 센싱으로 물체 경로 따라가기</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+  @page { size: A4; margin: 15mm 16mm 13mm; }
+  :root { --ink:#1c2430; --muted:#5b6675; --line:#d5dbe3; --soft:#f3f5f8; --accent:#1f5f99; --warn:#9a5a00; --warnbg:#fdf5e7; --ok:#1d7a46; --okbg:#eaf6ee; --key:#eef4fb; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin:0; color:var(--ink); background:#fff; font-family:"Noto Sans CJK KR",sans-serif; font-size:9.6pt; line-height:1.6; word-break:keep-all; }
+  h1 { font-size:20pt; line-height:1.25; margin:0 0 3pt; }
+  .sub { color:var(--muted); margin:0 0 12pt; padding-bottom:9pt; border-bottom:1.5pt solid var(--ink); }
+  h2 { font-size:13pt; margin:16pt 0 6pt; color:var(--accent); break-after:avoid; }
+  h2.page { break-before:page; margin-top:0; }
+  h3 { font-size:10.3pt; margin:10pt 0 3pt; break-after:avoid; }
+  p { margin:0 0 5pt; }
+  ul, ol { margin:0 0 6pt; padding-left:15pt; }
+  li { margin-bottom:2pt; }
+  table { width:100%; border-collapse:collapse; margin:3pt 0 8pt; break-inside:avoid; font-size:9pt; }
+  th { text-align:left; background:var(--soft); font-weight:700; }
+  th,td { border:0.6pt solid var(--line); padding:3pt 6pt; vertical-align:top; }
+  code { font-family:"Noto Sans Mono CJK KR",monospace; font-size:8.5pt; background:var(--soft); padding:0 2.5pt; border-radius:2pt; white-space:nowrap; }
+  pre { font-family:"Noto Sans Mono CJK KR",monospace; font-size:8.3pt; line-height:1.45; background:var(--soft); border-left:2.5pt solid var(--accent); padding:6pt 8pt; margin:3pt 0 8pt; white-space:pre-wrap; break-inside:avoid; }
+  .note { background:var(--warnbg); border-left:2.5pt solid var(--warn); padding:5pt 8pt; margin:5pt 0 8pt; break-inside:avoid; }
+  .key { background:var(--key); border-left:2.5pt solid var(--accent); padding:5pt 9pt; margin:5pt 0 8pt; break-inside:avoid; }
+  .key b.t, .note b.t { display:block; margin-bottom:1pt; }
+  .done { color:var(--ok); font-weight:700; }
+  .todo { color:var(--warn); font-weight:700; }
+  .part { color:#6b4fbb; font-weight:700; }
+  .flow { display:flex; align-items:stretch; margin:5pt 0 9pt; break-inside:avoid; }
+  .node { flex:1; border:0.8pt solid var(--accent); border-radius:3pt; padding:5pt 6pt; font-size:8.4pt; line-height:1.4; background:#fff; }
+  .node b { display:block; font-size:9.2pt; margin-bottom:1pt; }
+  .node.new { border-style:dashed; border-color:var(--warn); }
+  .node.new b { color:var(--warn); }
+  .arrow { width:16pt; display:flex; align-items:center; justify-content:center; color:var(--accent); font-size:12pt; }
+  .eq { background:var(--soft); border-radius:3pt; padding:4pt 10pt 5pt; margin:4pt 0 7pt; break-inside:avoid; }
+  .eq .katex-display { margin:3pt 0; }
+  .eq .read { font-size:8.8pt; color:#2f3a48; border-top:0.5pt solid var(--line); margin-top:2pt; padding-top:3pt; }
+  .eq .read b { color:var(--accent); }
+  .num { float:right; color:var(--muted); font-size:8.5pt; margin-top:2pt; }
+  .small { font-size:8.5pt; color:var(--muted); }
+  img.wide { width:100%; border:0.6pt solid var(--line); margin:4pt 0 2pt; display:block; }
+  img.mid { width:82%; border:0.6pt solid var(--line); margin:4pt auto 2pt; display:block; }
+  .cap { font-size:8.3pt; color:var(--muted); margin:0 0 9pt; }
+  .fig { break-inside:avoid; }
+  .two { display:flex; gap:10pt; }
+  .two > div { flex:1; min-width:0; }
+  .katex { font-size:1.05em; }
+  td .katex { font-size:1em; }
+  .toc { columns:2; column-gap:18pt; font-size:9pt; margin:0 0 6pt; padding-left:14pt; }
+</style>
+</head>
+<body>
+
+<h1>카메라 없이 접촉 센싱으로 물체 경로 따라가기</h1>
+<p class="sub">참고 논문(Calli &amp; Dollar, ICRA 2017) 정리 → 지금 코드의 접촉점 계산 → 접촉점으로 물체 위치(X·Y·Z) 알기 → 시작 자세 찾기 → 경로 따라가기 제어 → 관절 각속도·움직임 계획 · 2026-12-21 · 작업 폴더 <code>~/kotaiho/in_hand_project</code></p>
+
+<h2>요약</h2>
+<table>
+  <tr><th style="width:30%">항목</th><th style="width:12%">상태</th><th>내용</th></tr>
+  <tr><td>손가락별 접촉점 추정</td><td class="done">완료</td><td><code>hand_contact_node.py</code>. F/T 센서 + 관절각 + 손가락 모양으로 30 Hz 계산, RViz 표시 (3장)</td></tr>
+  <tr><td>플래너 경로 재생 (개루프)</td><td class="done">완료</td><td><code>traj_player.py</code>. 관절 지연 맞춤, 백래시 보정, 지름 바꿔 다시 계산</td></tr>
+  <tr><td>접촉점 → 물체 위치 (X·Y·Z)</td><td class="todo">새로 만들 것</td><td>식과 방법 정리 (4장)</td></tr>
+  <tr><td>시작 자세 찾기</td><td class="part">이 문서에서 시작</td><td>지름 30 mm 원통의 중심이 갈 수 있는 범위를 계산해 경로가 안에 드는지 확인 (5장)</td></tr>
+  <tr><td>경로 따라가기 폐루프</td><td class="todo">새로 만들 것</td><td>논문의 MPC를 카메라 대신 접촉 추정값으로 (6장)</td></tr>
+  <tr><td>관절 각속도·움직임 계획</td><td class="part">일부 있음</td><td>재생 창에 시간 배분 기능 있음. 이론과 실제 측정값 정리 (7장)</td></tr>
+</table>
+
+<div class="key"><b class="t">한 줄로 요약하면</b>
+논문은 <b>카메라</b>로 물체 위치를 재서 MPC로 경로를 따라갑니다. 우리는 그 자리에 <b>F/T 센서와 관절각으로 계산한 물체 위치</b>를 넣습니다. 나머지 구조(목표 경로 → 오차 → 물체 속도 명령 → 관절 속도)는 같습니다.</div>
+
+<div class="flow">
+  <div class="node"><b>① 경로</b>물체 중심이 지나갈 점들 (내가 줌)</div><div class="arrow">→</div>
+  <div class="node new"><b>② 시작 자세</b>범위 확인, 쥐기, 접촉 확인 (5장)</div><div class="arrow">→</div>
+  <div class="node"><b>③ 접촉점</b>F/T + 관절각 + 손가락 모양 (3장, 있음)</div><div class="arrow">→</div>
+  <div class="node new"><b>④ 물체 위치</b>X·Y·Z 추정 (4장)</div><div class="arrow">→</div>
+  <div class="node new"><b>⑤ 제어</b>오차 → 관절 속도 (6장)</div><div class="arrow">→</div>
+  <div class="node"><b>⑥ 모터</b>속도·가속도 한계, 지연 (7장)</div>
+</div>
+
+<h3>목차</h3>
+<ol class="toc">
+  <li>참고 논문 정리</li>
+  <li>우리 문제 정의 (논문과 다른 점)</li>
+  <li>접촉점 계산 원리 (지금 코드)</li>
+  <li>접촉점 → 물체 위치 X·Y·Z</li>
+  <li>시작 자세 찾기 (갈 수 있는 범위)</li>
+  <li>경로 따라가기 제어</li>
+  <li>관절 각속도·움직임 계획</li>
+  <li>진행 순서와 검증 방법</li>
+  <li>참고 (파일, 용어, 문헌)</li>
+</ol>
+
+<!-- ============================================================ 1 -->
+<h2>1. 참고 논문 정리</h2>
+<p><b>B. Calli, A. M. Dollar, "Vision-Based Model Predictive Control for Within-Hand Precision Manipulation with Underactuated Grippers," ICRA 2017, pp. 2839–2845</b> (IEEE 문서 7989331)</p>
+
+<table>
+  <tr><th style="width:22%">항목</th><th>내용</th></tr>
+  <tr><td>손</td><td>Yale Model T42. 손가락 2개, 손가락마다 링크 2개, <b>모터는 2개뿐</b>(손가락당 1개, 힘줄로 당김). 관절에 스프링이 있어 저절로 물체를 감쌈(적응형, underactuated). <b>관절각 센서 없음</b></td></tr>
+  <tr><td>센서</td><td>위에서 보는 카메라 1대 (512×1024, 30 fps, 물체 윗면까지 18.5 cm). 물체 윗면 점을 화면 좌표(픽셀)로 추적</td></tr>
+  <tr><td>하는 일</td><td>손끝으로 집은 물체를 평면에서 원하는 위치(x, y)로 옮김. 물체 방향(회전)은 다루지 않음</td></tr>
+  <tr><td>물체</td><td>원통 지름 2·3·4 cm, 직육면체 2×4·3×5·4×6 cm, 12~75 g. 받침대 위에서 집은 뒤 받침대를 치움</td></tr>
+  <tr><td>제어</td><td>단순 동작 규칙(PMP)으로 대략적인 모델을 만들고, 그 오차를 MPC가 보정</td></tr>
+  <tr><td>실험</td><td>목표점 10개를 차례로 가기(오차 2픽셀 이내로 1초 유지하면 다음 점), 반지름 15픽셀 원을 20초 주기로 3바퀴. 모두 204번</td></tr>
+</table>
+
+<h3>1-1. 단순 동작 규칙 (PMP: Precision Manipulation Primitives)</h3>
+<p>모터 2개를 <b>반대로</b> 같은 양 돌리면 물체가 x로, <b>같은 방향으로</b> 같은 양 돌리면 y로 움직인다는 관찰에서 나온 규칙입니다.</p>
+<div class="eq">
+$$V_{ox}=K_x\dot q_1=-K_x\dot q_2,\qquad V_{oy}=K_y\dot q_1=K_y\dot q_2$$
+$$\begin{bmatrix}\dot q_1\\ \dot q_2\end{bmatrix}=\underbrace{\begin{bmatrix}1/K_x & 1/K_y\\ -1/K_x & 1/K_y\end{bmatrix}}_{J_{pri}}\begin{bmatrix}V_{ox}\\ V_{oy}\end{bmatrix}$$
+<div class="read"><b>읽는 법</b>: 원하는 물체 속도 (V<sub>ox</sub>, V<sub>oy</sub>)를 넣으면 모터 속도가 나오는 2×2 행렬 J<sub>pri</sub>. K<sub>x</sub>, K<sub>y</sub>는 실험으로 정한 상수 하나씩. 아주 거친 모델이지만, 스프링이 접촉을 유지해 주므로 피드백만 있으면 동작합니다.</div>
+</div>
+
+<h3>1-2. 기존 방법: 영상 기반 서보 (IBVS)</h3>
+<div class="eq">
+$$\mathbf V_o^{cam}=-\lambda\,J_{int}^{+}\,\mathbf e,\qquad \dot{\mathbf q}=-\lambda\,J_{pri}\,J_{cam}^{hand}\,J_{int}^{+}\,\mathbf e$$
+<div class="read"><b>읽는 법</b>: e는 화면에서의 위치 오차. 오차에 비례하는 속도로 물체를 움직입니다(비례 제어). 모델이 거칠면 돌아가거나 느려지고, 마찰 같은 외란을 따로 다루지 못합니다.</div>
+</div>
+
+<h3>1-3. 논문의 방법: MPC (모델 예측 제어)</h3>
+<p>매 순간 <b>앞으로 N단계</b>의 위치를 예측하고, 목표 경로와의 차이와 입력 변화량을 함께 줄이는 입력열을 구합니다. 그중 <b>첫 번째 입력만</b> 보내고, 다음 순간 새 측정으로 다시 계산합니다.</p>
+<div class="eq"><span class="num">(비용)</span>
+$$A(\mathbf U)=\sum_{j=1}^{N}\delta(j)\,\big[\hat y(t+j\,|\,t)-w(t+j)\big]^2+\sum_{j=1}^{N}\gamma(j)\,\big[\Delta u(t+j-1)\big]^2,\qquad \delta(j)=\alpha^{N-j}\ (0<\alpha<1)$$
+<div class="read"><b>읽는 법</b>: 첫째 항 = 예측 위치 ŷ와 목표 w의 차이(뒤쪽일수록 큰 가중치 → 부드럽게 수렴). 둘째 항 = 입력 변화 Δu = u(t) − u(t−1)에 대한 벌점(급하게 바꾸지 않게). u는 물체 속도 명령이고, PMP로 모터 속도로 바꿉니다. N = 50.</div>
+</div>
+<div class="eq"><span class="num">(예측 = 모델 + 외란)</span>
+$$\hat y(t+j\,|\,t)=y_s(t+j\,|\,t)+y_d(t+j\,|\,t),\qquad y_s(t+j\,|\,t)=y(t)+\sum_{i=1}^{j}g_i\,\Delta u(t+i)$$
+$$y_d(t+j\,|\,t)=y(t)-\big(y(t-1)+g_1\,\Delta u(t-1)\big)\qquad\text{(주기 경로면 } t-1 \to t-\tau\text{)}$$
+<div class="read"><b>읽는 법</b>: y(t)는 지금 측정한 위치(카메라). 모델이 예측한 만큼 움직이지 않은 차이를 <b>외란</b> y<sub>d</sub>로 보고, 앞으로도 그만큼 계속된다고 가정해 예측에 더합니다. 그래서 마찰, 모델 오차가 자동으로 보정됩니다. g<sub>i</sub>는 작업 공간 가운데서 실험으로 정한 값 하나.</div>
+</div>
+<div class="eq"><span class="num">(해)</span>
+$$\mathbf U=(\mathbf G^{\mathsf T}\mathbf G+\gamma\mathbf I)^{-1}\mathbf G^{\mathsf T}(\mathbf W-\mathbf F)$$
+<div class="read"><b>읽는 법</b>: W = 앞으로 N단계의 목표, F = 입력이 없을 때의 예측(현재 위치 + 외란), G = 입력이 위치에 미치는 효과(가중치 α 포함). 행렬 계산 한 번으로 끝나는 닫힌 해입니다.</div>
+</div>
+
+<h3>1-4. 결과</h3>
+<ul>
+  <li>목표점 따라가기: MPC가 IBVS, 적응형 방법(참고문헌 [8])보다 거의 항상 빨리 끝나고 더 짧은 길로 감. 외란 보정 덕분 (논문 그림 6·7).</li>
+  <li>원 경로: 평균 오차 IBVS 2.6~3.1픽셀 → MPC 2.4~2.9픽셀 → 주기 외란을 쓴 MPC 1.8~2.8픽셀 (최대 56% 개선).</li>
+  <li>앞으로 할 일로 "작업 공간 제약을 넣기"를 들었습니다. 우리 5장(갈 수 있는 범위)이 바로 그 부분입니다.</li>
+</ul>
+
+<!-- ============================================================ 2 -->
+<h2>2. 우리 문제 정의 (논문과 다른 점)</h2>
+<table>
+  <tr><th style="width:20%"></th><th style="width:40%">논문</th><th>우리</th></tr>
+  <tr><td>물체 위치 측정</td><td>카메라 (30 fps, 픽셀)</td><td><b>F/T 센서 2개 + 관절각</b>으로 계산 (30 Hz, mm)</td></tr>
+  <tr><td>손</td><td>모터 2개, 스프링 관절, 관절 센서 없음</td><td>모터 4개(관절마다), 엔코더 있음, 스프링 없음</td></tr>
+  <tr><td>모델</td><td>거친 2×2 행렬 (PMP)</td><td>정확한 기구학 (손가락 모양, 관절각) + 플래너</td></tr>
+  <tr><td>접촉 유지</td><td>스프링이 저절로 눌러 줌</td><td><b>위치 제어라 저절로 안 됨</b> → 접촉력을 재서 직접 유지해야 함</td></tr>
+  <tr><td>아는 것</td><td>물체 대략 위치</td><td>물체 크기·모양, 시작 위치, 경로 전체</td></tr>
+  <tr><td>할 일</td><td>평면 위치 (x, y)</td><td>물체 중심이 주어진 경로를 따라감 (+ 깊이 Z 감시)</td></tr>
+</table>
+
+<div class="note"><b class="t">가장 중요한 차이</b>
+논문의 손은 스프링 덕분에 모델이 틀려도 물체를 놓치지 않습니다. 우리 손은 위치 제어라 손가락이 딱딱합니다. 그래서 관절각이 조금만 틀려도 물체를 놓치거나 너무 세게 누릅니다. 실제로 30 mm 경로에 40 mm 물체를 쓰면 막히거나 떨어졌습니다. 그러므로 <b>F/T 센서는 위치를 아는 데에도, 쥐는 힘을 유지하는 데에도 둘 다 필요</b>합니다(6-5).</div>
+
+<h3>2-1. 좌표 (X·Y·Z)</h3>
+<table>
+  <tr><th style="width:16%">축</th><th style="width:38%">방향 (RViz 월드 좌표)</th><th>물체에서 의미</th></tr>
+  <tr><td>X</td><td>손가락이 뻗는 방향</td><td rowspan="2">손가락이 움직이는 평면. 경로가 있는 평면 (4-1, 4-2)</td></tr>
+  <tr><td>Y</td><td>두 손가락을 잇는 방향 (왼손 −60, 오른손 +60 mm)</td></tr>
+  <tr><td>Z</td><td>관절축 방향 (위쪽). 중력은 −Z</td><td>원통 축 방향. 물체가 미끄러져 내려가는지 (4-4)</td></tr>
+</table>
+<p class="small">플래너(HTML)와 경로 파일은 2D 좌표를 씁니다: 원점 = 두 관절1 축의 중점, x<sub>P</sub> = 월드 Y, y<sub>P</sub> = 월드 X + 80.5 mm. 이 문서의 그림은 플래너 좌표입니다. 실제 손은 <code>traj_player.py --mover can0</code>로 좌우를 바꿔 재생합니다(페이지의 오른손 동작 → 실제 왼손).</p>
+
+<!-- ============================================================ 3 -->
+<h2>3. 접촉점 계산 원리 (지금 코드: <code>hand_contact_node.py</code>, <code>contact_estimator.py</code>)</h2>
+<p>손가락 표면에 촉각 센서를 붙이지 않고, <b>손가락 밑의 6축 F/T 센서 하나</b>로 어디가 눌렸는지 계산합니다(intrinsic contact sensing). 센서는 힘 F(3개)와 모멘트 M(3개)을 잽니다.</p>
+
+<h3>3-1. 가정</h3>
+<ul>
+  <li>손가락 하나에 <b>접촉점은 하나</b>, 접촉점에서 비틀림은 없음. 마찰(옆으로 미는 힘)은 있어도 됨.</li>
+  <li>손가락 모양(메시)과 현재 관절각을 앎. 천천히 움직임(관성력 무시, 7-6에서 확인).</li>
+  <li>모터가 내는 힘은 상관없음: 모터와 링크가 모두 센서 위에 있어서 모터 토크는 내부 힘으로 서로 상쇄됩니다. 센서는 바깥에서 들어온 힘(접촉, 무게)만 봅니다.</li>
+</ul>
+
+<h3>3-2. 세 단계 계산</h3>
+<div class="eq"><span class="num">① 모멘트 평형</span>
+$$\mathbf M=\mathbf c\times\mathbf F$$
+<div class="read"><b>뜻</b>: 점 c를 힘 F로 누르면, 센서 원점에 c × F 만큼의 모멘트가 생깁니다. F와 M은 재고, c를 구하려는 것.</div>
+</div>
+<div class="eq"><span class="num">② 힘 작용선</span>
+$$\mathbf c(t)=\mathbf r_0+t\,\frac{\mathbf F}{|\mathbf F|},\qquad \mathbf r_0=\frac{\mathbf F\times\mathbf M}{|\mathbf F|^2}$$
+<div class="read"><b>뜻</b>: 식 ①을 만족하는 c는 한 점이 아니라 <b>직선 하나</b>입니다(F × M = c|F|² − F(F·c)에서 유도). <b>힘 방향</b> = 직선 방향, <b>|M|/|F|</b> = 센서 원점에서 직선까지 거리, <b>M의 부호</b> = 어느 쪽인지. 직선 위 어디인지(t)는 렌치만으로는 모릅니다.</div>
+</div>
+<div class="eq"><span class="num">③ 표면과의 첫 교점</span>
+$$t_i=\frac{\mathbf n_i\cdot(\mathbf v_{0,i}-\mathbf r_0)}{\mathbf n_i\cdot\mathbf F},\qquad \mathbf c=\mathbf r_0+t_{\min}\mathbf F\quad\text{(단, } \mathbf n_i\cdot\mathbf F<0 \text{ 이고 교점이 삼각형 } i \text{ 안)}$$
+<div class="read"><b>뜻</b>: 현재 관절각으로 옮겨 놓은 손가락 메시의 삼각형마다 직선과의 교점을 구합니다. 힘이 표면 <b>안으로 들어가는 면</b>(n·F &lt; 0)만 보고, 힘 방향을 따라 <b>처음 만나는 점</b>이 접촉점. 뒷면 교점은 힘이 빠져나가는 곳이라 제외합니다.</div>
+</div>
+
+<div class="fig"><img class="mid" style="width:56%" src="figs/contact_force_line.png">
+<p class="cap">그림 3-1. 힘 작용선으로 접촉점 찾기 (평면 단면, 단순화한 손가락). 초록 점선 = 렌치로 정해지는 직선, 빨간 점 = 표면과의 첫 교점.</p></div>
+
+<h3>3-3. 코드의 처리 순서</h3>
+<div class="flow">
+  <div class="node"><b>영점</b>손 뗀 상태 0.5 s 평균을 뺌</div><div class="arrow">→</div>
+  <div class="node"><b>필터</b>1차 저역 통과 5 Hz</div><div class="arrow">→</div>
+  <div class="node"><b>센서 보정</b>힘 행렬, 모멘트 게인, 높이표</div><div class="arrow">→</div>
+  <div class="node"><b>무게 보정</b>자세가 바뀐 만큼 링크 무게 모멘트를 뺌</div><div class="arrow">→</div>
+  <div class="node"><b>교점</b>작용선 ∩ 움직인 메시</div><div class="arrow">→</div>
+  <div class="node"><b>출력</b>1.5 N부터 기록, 3 N부터 표시</div>
+</div>
+<div class="eq">
+$$\mathbf M\leftarrow\mathbf M-\sum_{i\in\{\text{링크1},\text{링크2}\}} m_i\big(\mathbf c_i(\mathbf q)-\mathbf c_i(\mathbf q_{\text{영점}})\big)\times\mathbf g$$
+<div class="read"><b>무게 보정의 뜻</b>: 영점을 잡을 때의 손가락 무게는 이미 빠져 있습니다. 관절이 움직이면 링크 무게중심 c<sub>i</sub>가 옮겨 가서 무게 모멘트가 달라지므로 그 차이를 뺍니다(링크1 0.203 kg, 링크2 0.064 kg). 무게 총합은 같으니 힘은 그대로입니다.</div>
+</div>
+
+<h3>3-4. 정확도: 세게 누를수록 정확</h3>
+<div class="two"><div>
+<div class="eq">
+$$\sigma_{c}\approx\frac{\sigma_M}{|\mathbf F|}$$
+<div class="read">작용선까지 거리가 |M|/|F|이므로, 모멘트 잡음 σ<sub>M</sub>이 힘으로 나뉘어 위치 잡음이 됩니다.</div>
+</div>
+</div><div>
+<table>
+  <tr><th>누른 힘</th><th>점의 흩어짐 (실측 중앙값)</th></tr>
+  <tr><td>3~5 N</td><td>7.6 mm</td></tr>
+  <tr><td>5~10 N</td><td>6.9 mm</td></tr>
+  <tr><td>10~20 N</td><td>4.5 mm</td></tr>
+  <tr><td>20 N 이상</td><td>3.1 mm</td></tr>
+</table>
+<p class="small">손으로 펜을 눌러 기록한 1709회. 누르는 손의 흔들림도 들어 있음.</p>
+</div></div>
+<p>물체를 쥘 때 접촉력이 3~5 N 이상이어야 접촉점이 안정됩니다. 플래너의 기준 접촉력은 5 N입니다.</p>
+
+<!-- ============================================================ 4 -->
+<h2>4. 접촉점 → 물체 위치 X·Y·Z (새로 만들 부분)</h2>
+
+<h3>4-1. 원통: 접촉점에서 법선 방향으로 반지름만큼</h3>
+<div class="fig"><img class="wide" src="figs/contact_object_center.png">
+<p class="cap">그림 4-1. 두 접촉점에서 원통 중심 구하기 (지름 30 경로의 프레임 100). 파란 화살표 = 손가락 표면 법선 × (R − δ), 빨간 점선 = 마찰을 포함한 힘의 작용선(중심을 지나지 않음).</p></div>
+<div class="eq">
+$$\hat{\mathbf p}_i=\mathbf c_i+(R-\delta)\,\mathbf n_i\qquad(i=\text{왼손},\ \text{오른손})$$
+<div class="read"><b>뜻</b>: 원통 표면의 법선은 항상 중심을 지나므로, 접촉점 c<sub>i</sub>에서 손가락 표면의 바깥 법선 n<sub>i</sub> 방향으로 R − δ 가면 중심입니다. R = 반지름, δ = 접촉면 눌림(플래너 0.5 mm). <b>힘 방향을 쓰면 안 됩니다</b>: 마찰이 있으면 힘은 중심을 지나지 않습니다.</div>
+</div>
+
+<h3>4-2. 두 손가락 추정 합치기와 확인</h3>
+<div class="eq">
+$$\hat{\mathbf p}=\frac{w_L\hat{\mathbf p}_L+w_R\hat{\mathbf p}_R}{w_L+w_R},\qquad w_i=|\mathbf F_i|^2$$
+<div class="read"><b>뜻</b>: 잡음이 1/|F|에 비례하므로, 더 세게 눌린 쪽을 더 믿습니다.</div>
+</div>
+<table>
+  <tr><th style="width:24%">확인 지표</th><th style="width:36%">계산</th><th>커지면</th></tr>
+  <tr><td>두 추정의 차이</td><td>\(e=\lVert\hat{\mathbf p}_L-\hat{\mathbf p}_R\rVert\)</td><td>접촉점 오차, 한쪽 접촉을 잃음, 지름 입력 오류</td></tr>
+  <tr><td>지름 확인</td><td>두 법선 직선이 만나는 점까지 거리 λ로 \(\hat R\approx\tfrac{\lambda_L+\lambda_R}{2}+\delta\)</td><td>실제 물체가 입력한 지름과 다름 (예: 30으로 계산하고 40 사용)</td></tr>
+  <tr><td>자유 모멘트</td><td>\(m_{free}=\mathbf M\cdot\mathbf F/|\mathbf F|\)</td><td>한 손가락에 접촉이 둘 이상 (점접촉 가정 깨짐)</td></tr>
+  <tr><td>미끄러짐 여유</td><td>\(|\mathbf F_t|/(\mu F_n)\)</td><td>1에 가까우면 곧 미끄러짐</td></tr>
+</table>
+
+<h3>4-3. 관절각만으로도 원통 중심을 구할 수 있다</h3>
+<div class="eq">
+$$d_L(\mathbf p;\mathbf q)=R-\delta,\qquad d_R(\mathbf p;\mathbf q)=R-\delta$$
+<div class="read"><b>뜻</b>: d<sub>i</sub>는 점 p에서 손가락 i 표면까지 최단 거리. 미지수 2개(p<sub>x</sub>, p<sub>y</sub>), 식 2개라 풀립니다. 플래너가 쓰는 접촉 조건과 같은 식입니다. 명령값이 아니라 <b>측정한 관절각</b>을 넣어야 합니다(쥐고 있을 때 ID1·ID4에서 3~4° 차이).</div>
+</div>
+<table>
+  <tr><th style="width:18%"></th><th style="width:41%">관절각 추정 (4-3)</th><th>접촉 센싱 추정 (4-1)</th></tr>
+  <tr><td>잡음</td><td>작음 (엔코더 0.088°)</td><td>힘에 반비례 (3~8 mm)</td></tr>
+  <tr><td>약점</td><td>접촉을 잃어도 모름. 해가 여러 개일 수 있음</td><td>힘이 작으면 부정확. 접촉 하나 가정</td></tr>
+  <tr><td>역할</td><td><b>매 순간의 기본 위치</b></td><td><b>접촉 확인, 어느 링크인지, 오차·미끄러짐 감시, 천천히 보정</b></td></tr>
+</table>
+<div class="eq">
+$$\hat{\mathbf p}_k=\hat{\mathbf p}^{\,관절}_k+\mathbf b_k,\qquad \mathbf b_k=\mathbf b_{k-1}+\alpha\,g_k\big(\hat{\mathbf p}^{\,접촉}_k-\hat{\mathbf p}^{\,관절}_k-\mathbf b_{k-1}\big)$$
+<div class="read"><b>추천 구조 (상보 필터)</b>: 관절각 추정을 기본으로 쓰고, 둘의 차이 b를 천천히(α 작게) 따라갑니다. g<sub>k</sub> = 1은 두 힘이 기준 이상이고 자유 모멘트와 차이 e가 작을 때만이고, 아니면 0(믿지 않음)입니다.</div>
+</div>
+
+<h3>4-4. 모양을 알면 (원통이 아닌 물체)</h3>
+<p>원통은 대칭이라 접촉점만으로 회전각 φ를 모릅니다. 직육면체처럼 면이 평평한 물체는 <b>접촉 법선이 면의 방향</b>이므로 φ도 알 수 있습니다. 일반적인 모양은 물체 자세 (p<sub>x</sub>, p<sub>y</sub>, φ)를 바꿔 가며, 물체 표면이 두 접촉점을 지나고 법선이 맞도록 최소제곱으로 맞춥니다.</p>
+<div class="eq">
+$$\min_{p_x,p_y,\varphi}\ \sum_{i}\Big[\,s_{obj}\big(T^{-1}\mathbf c_i\big)^2+w\,\big\lVert \mathbf n_{obj}\big(T^{-1}\mathbf c_i\big)+\mathbf n_i\big\rVert^2\Big]$$
+<div class="read"><b>뜻</b>: T = 물체 자세, s<sub>obj</sub> = 물체 표면까지 부호 거리(모양을 아니까 계산 가능), n<sub>obj</sub> = 물체 표면 법선. 접촉이 2개면 식 6개, 미지수 3개라 여유가 있습니다. 회전 대칭인 모양은 φ가 안 정해지므로 굴림 식으로 적분합니다: 평평한 링크 위를 미끄러짐 없이 구르면 Δφ<sub>상대</sub> = ±Δs/R (Δs = 손가락 위 접촉점 이동).</div>
+</div>
+
+<h3>4-5. Z (관절축 방향, 위아래)</h3>
+<ul>
+  <li>접촉점 계산은 3D라 접촉점의 <b>Z도 같이 나옵니다.</b> 손가락의 Z 방향 폭은 약 41~43 mm입니다(접촉 메시 기준).</li>
+  <li><b>물체가 손가락 폭보다 짧으면</b> 접촉 Z = 물체의 Z 위치(가운데 높이)이므로 물체의 Z를 알 수 있습니다.</li>
+  <li><b>물체가 더 길면</b> 손가락 폭 전체에 선으로 닿아서 접촉 Z는 손가락 가운데로 나옵니다. 이때는 물체의 Z를 위치로는 모릅니다. 대신 물체 무게를 받치는 <b>Z 방향 마찰력</b>(F<sub>Z</sub> ≈ 무게의 절반씩)으로 미끄러져 내려가는지를 감시합니다.</li>
+  <li>중력이 −Z라서 물체가 빠지는 방향도 Z입니다. 접촉력이 부족하면 Z로 미끄러집니다.</li>
+</ul>
+<div class="eq">
+$$\text{안 미끄러질 조건:}\qquad \sqrt{F_{t,\text{평면}}^2+\big(\tfrac{mg}{2}\big)^2}\ \le\ \mu\,F_n$$
+<div class="read"><b>뜻</b>: 마찰원뿔 안에 평면 방향 마찰과 무게 지지(Z)가 같이 들어가야 합니다. 플래너도 이 식으로 평면에서 쓸 수 있는 마찰계수를 줄여서 계산합니다(μ 0.5 → 0.498, 50 g 기준).</div>
+</div>
+
+<!-- ============================================================ 5 -->
+<h2>5. 시작 자세 찾기 (갈 수 있는 범위 → 처음 경로)</h2>
+<p>물체 크기를 알면 <b>물체 중심이 갈 수 있는 최대 범위</b>를 미리 계산할 수 있습니다. 그 안에 경로가 들어가는지 먼저 확인하고, 경로 첫 점에서 쥐는 자세를 찾은 뒤 시작합니다.</p>
+
+<h3>5-1. 갈 수 있는 범위 계산</h3>
+<p>물체 중심 p가 다음을 모두 만족하는 곳을 찾습니다(관절각을 2° 간격으로 모두 돌려 봄).</p>
+<ol>
+  <li>두 손가락이 <b>동시에</b> 표면에서 R − δ 거리로 닿음 (손바닥 면이나 손끝으로)</li>
+  <li>관절 한계 안: θ₁ −90°~+90° (ID2·ID4 범위), θ₂ 0°~120°</li>
+  <li>두 접촉이 서로 마주 봄: 두 접촉점을 잇는 선이 양쪽 마찰원뿔(μ = 0.5 → ±26.6°) 안</li>
+  <li>물체가 베이스와 겹치지 않음</li>
+</ol>
+<div class="fig"><img class="mid" style="width:70%" src="figs/workspace_D30.png">
+<p class="cap">그림 5-1. 지름 30 mm 원통의 중심이 갈 수 있는 범위(파랑)와 플래너 경로(빨강). 손가락은 경로 시작 자세. %%WS_CAPTION%%</p></div>
+
+<div class="key"><b class="t">이 범위로 할 수 있는 것</b>
+<ul style="margin:2pt 0 0">
+  <li><b>경로 확인</b>: 경로의 모든 점이 범위 안이면 시작. 밖으로 나가는 점이 있으면 그 지름으로는 못 가는 경로이니 경로를 줄이거나 옮깁니다. %%WS_CHECK%%</li>
+  <li><b>최대 거리</b>: %%WS_MAX%%</li>
+  <li><b>지름이 바뀌면</b> 범위도 바뀝니다. 지름별로 한 번 계산해 두고(약 4분), 경로를 줄 때마다 확인합니다.</li>
+</ul></div>
+<p class="small">손가락끼리 부딪히는 경우는 아직 빼지 않았으므로 실제 범위는 이보다 조금 좁습니다. 손가락 모양은 플래너와 같은 외곽선입니다.</p>
+
+<h3>5-2. 처음 쥐기 순서</h3>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:24%">단계</th><th>방법</th></tr>
+  <tr><td>1</td><td>쥐는 자세 계산</td><td>알고 있는 시작 위치 p₀와 지름으로, 두 손가락이 R − δ에서 닿는 관절각 q₀를 구함 (플래너의 첫 자세 계산과 같음: 여러 초기값에서 최소제곱)</td></tr>
+  <tr><td>2</td><td>벌린 자세로 이동</td><td>q₀에서 손가락마다 바깥으로 벌려 손끝 간격이 지름 + 20 mm 이상인 자세로 이동 (물체에 안 닿게)</td></tr>
+  <tr><td>3</td><td>천천히 닫기</td><td>닫는 방향으로 느리게(예: 5°/s) 움직이며 접촉력이 1.5 N을 넘는 순간 그 손가락은 멈춤 (아래 식)</td></tr>
+  <tr><td>4</td><td>쥐는 힘 맞추기</td><td>두 손가락 모두 닿으면 법선력이 목표(3~5 N)가 될 때까지 조금씩 더 조임</td></tr>
+  <tr><td>5</td><td>위치 확인</td><td>접촉점으로 구한 중심 p̂과 p₀ 비교. 5 mm 이상 다르면 p̂을 시작 위치로 쓰거나 다시 쥠. 지름 확인 지표(4-2)도 봄</td></tr>
+  <tr><td>6</td><td>경로 첫 점으로</td><td>p̂이 경로 첫 점과 다르면, 그 사이를 직선 + 부드러운 속도(7-2)로 잇는 짧은 경로를 만들어 이동</td></tr>
+  <tr><td>7</td><td>경로 시작</td><td>6장의 제어로 경로를 따라감</td></tr>
+</table>
+<div class="eq">
+$$\mathbf q_i^{cmd}\leftarrow\mathbf q_i^{cmd}+v_{close}\,\Delta t\,\hat{\mathbf d}_i\quad\text{until}\quad |\mathbf F_i|>1.5\text{ N},\qquad \hat{\mathbf d}_i=\frac{J_i^{\mathsf T}\mathbf n_i}{\lVert J_i^{\mathsf T}\mathbf n_i\rVert}$$
+<div class="read"><b>뜻</b>: 손가락 i의 접촉 예정점이 물체 쪽(법선 n<sub>i</sub>)으로 가장 잘 움직이는 관절 방향 d̂<sub>i</sub>로 조금씩 닫다가, 힘이 문턱을 넘으면 멈춥니다(guarded move). J<sub>i</sub>는 6-1의 손가락 자코비안입니다. 재생 창의 "조임" 기능(<code>squeeze_dir</code>)이 같은 방향을 씁니다.</div>
+</div>
+
+<!-- ============================================================ 6 -->
+<h2>6. 경로 따라가기 제어</h2>
+
+<h3>6-1. 손가락 자코비안: 관절이 돌면 접촉점이 어떻게 움직이나</h3>
+<div class="eq">
+$$\frac{\partial\mathbf c}{\partial q_j}=\sigma_i\,\hat{\mathbf z}\times(\mathbf c-\mathbf a_j),\qquad \hat{\mathbf z}\times\mathbf v=(-v_y,\ v_x),\qquad J_i=\Big[\tfrac{\partial\mathbf c}{\partial q_1}\ \ \tfrac{\partial\mathbf c}{\partial q_2}\Big]$$
+<div class="read"><b>뜻</b>: 관절 j(축 위치 a<sub>j</sub>)를 1 rad 돌리면 접촉점 c는 관절에서 c까지 거리만큼, 그 선에 수직으로 움직입니다. σ = −1(왼손), +1(오른손)은 "+굽힘 = 상대 손가락 쪽"에 맞춘 부호입니다(플래너 좌표). 접촉이 링크1에 있으면 관절2 열은 0입니다.</div>
+</div>
+
+<h3>6-2. 굴림 조건: 물체 속도 → 관절 속도</h3>
+<div class="eq">
+$$J_h\,\dot{\mathbf q}=G^{\mathsf T}\dot{\mathbf x}_o,\qquad
+J_h=\begin{bmatrix}J_L&0\\0&J_R\end{bmatrix},\qquad
+G^{\mathsf T}=\begin{bmatrix}1&0&-(c_{Ly}-p_y)\\0&1&c_{Lx}-p_x\\1&0&-(c_{Ry}-p_y)\\0&1&c_{Rx}-p_x\end{bmatrix},\qquad
+\dot{\mathbf x}_o=\begin{bmatrix}v_x\\v_y\\\omega\end{bmatrix}$$
+<div class="read"><b>뜻</b>: 미끄러지지도 떨어지지도 않으려면 <b>손가락 위 접촉점의 속도 = 물체 위 접촉점의 속도</b>여야 합니다. 왼쪽 = 관절이 만드는 접촉점 속도, 오른쪽 = 물체가 (v<sub>x</sub>, v<sub>y</sub>)로 가면서 ω로 돌 때 접촉점 속도. G는 grasp matrix, J<sub>h</sub>는 hand Jacobian (논문 식 (9)의 J<sub>h</sub>J<sup>finger</sup><sub>contact</sub>J<sup>contact</sup><sub>object</sub>에 해당).</div>
+</div>
+<div class="eq">
+$$\dot{\mathbf q}=J_h^{-1}\Big(G^{\mathsf T}\dot{\mathbf x}_o+\begin{bmatrix}\dot\varepsilon_L\,\mathbf n_L\\ \dot\varepsilon_R\,\mathbf n_R\end{bmatrix}\Big)$$
+<div class="read"><b>뜻</b>: J<sub>h</sub>는 4×4라(관절 4개, 접촉 2개 × 2방향) 역행렬로 관절 속도가 바로 나옵니다. 뒤의 항은 <b>쥐는 힘 조절</b>: 접촉점을 물체 쪽으로 ε만큼 더 밀면 접촉력이 늘어납니다. 물체는 3자유도(x, y, 회전)인데 목표는 중심 2개라 회전 ω는 남습니다. 플래너 경로의 φ(t)를 따르거나, 접촉점이 손끝 끝·관절 한계에서 멀어지게 고릅니다.</div>
+</div>
+
+<h3>6-3. 가장 간단한 폐루프</h3>
+<div class="eq">
+$$\dot{\mathbf p}_{cmd}=\dot{\mathbf p}_d(t)+K_p\big(\mathbf p_d(t)-\hat{\mathbf p}\big)$$
+<div class="read"><b>뜻</b>: 경로의 속도를 그대로 쓰고(앞먹임), 추정 위치 p̂가 목표에서 벗어난 만큼 비례해서 되돌립니다. K<sub>p</sub>는 작게(예: 0.5~1 /s) 시작합니다. 경로를 미리 아니까 앞먹임 항 덕분에 오차가 생긴 뒤에야 따라가는 일이 줄어듭니다.</div>
+</div>
+
+<h3>6-4. 논문식 MPC를 우리 손에 맞추면</h3>
+<p>측정 y(t)를 카메라 대신 <b>접촉 추정 위치 p̂</b>로 바꾸고, 입력 u를 물체 중심 속도 명령으로 둡니다. 우리는 모델이 정확하므로(6-2) 예측식이 단순합니다(T<sub>s</sub> = 1/30 s).</p>
+<div class="eq">
+$$\hat{\mathbf p}(k+j\,|\,k)=\hat{\mathbf p}(k)+T_s\sum_{i=0}^{j-1}\mathbf u(k+i)+j\,\hat{\mathbf d}(k),\qquad \hat{\mathbf d}(k)=\hat{\mathbf p}(k)-\hat{\mathbf p}(k-1)-T_s\,\mathbf u(k-1)$$
+<div class="read"><b>뜻</b>: 명령한 속도만큼 움직인다고 예측하되, 지난 한 주기에 <b>예측과 실제가 달랐던 양</b> d̂(백래시, 처짐, 미끄러짐, 모터 지연)이 앞으로도 계속된다고 보고 더합니다. 논문 식 (17)과 같은 생각입니다.</div>
+</div>
+<div class="eq">
+$$\min_{\mathbf U}\ \sum_{j=1}^{N}\alpha^{N-j}\,\big\lVert\hat{\mathbf p}(k+j\,|\,k)-\mathbf p_d(k+j)\big\rVert^2+\gamma\sum_{j=0}^{N-1}\big\lVert\mathbf u(k+j)-\mathbf u(k+j-1)\big\rVert^2$$
+$$\mathbf U^{*}=\big(\Phi^{\mathsf T}Q\,\Phi+\gamma D^{\mathsf T}D\big)^{-1}\Big(\Phi^{\mathsf T}Q\,(\mathbf W-\mathbf F)+\gamma D^{\mathsf T}\mathbf u_{prev}\Big)$$
+<div class="read"><b>뜻</b>: W = 앞으로 N단계 경로(우리는 경로 전체를 알고 있으므로 그대로 넣음), F = 입력 없을 때 예측(현재 위치 + 외란), Φ = T<sub>s</sub> × (아래삼각 1 행렬), Q = 가중치 α<sup>N−j</sup>, D = 차분 행렬, u<sub>prev</sub> = 지난 입력. 첫 입력 u(k)만 6-2 식으로 관절 속도로 바꿔 보냅니다. N은 15~30(0.5~1초 앞)부터 시작합니다.</div>
+</div>
+<div class="note"><b class="t">한계 넣기</b>
+관절 속도가 한계(7장)를 넘으면 u를 같은 비율로 줄입니다(간단한 방법). 제대로 하려면 |J<sub>h</sub><sup>−1</sup>G<sup>T</sup>u| ≤ v<sub>max</sub>를 제약으로 넣은 2차 계획(QP)을 풉니다. 논문도 "작업 공간 제약 추가"를 다음 과제로 들었습니다.</div>
+
+<h3>6-5. 쥐는 힘 유지 (스프링 대신 F/T로)</h3>
+<div class="eq">
+$$F_{n,i}=-\mathbf F_i\cdot\mathbf n_i,\qquad \dot\varepsilon_i=k_F\big(F_{ref}-F_{n,i}\big),\qquad \frac{|\mathbf F_{t,i}|}{\mu F_{n,i}}<0.8$$
+<div class="read"><b>뜻</b>: 법선력 F<sub>n</sub>을 목표 F<sub>ref</sub>(3~5 N)로 유지하도록 조임 ε을 조절합니다. 접선력 F<sub>t</sub>가 마찰 한계의 80%를 넘으면 속도를 줄이거나 더 조입니다. 힘이 1 N 아래로 떨어지면 접촉을 잃은 것이니 멈춥니다.</div>
+</div>
+
+<h3>6-6. 플래너를 그대로 쓰는 방법 (위치 수준)</h3>
+<p>플래너는 매 프레임 7개 변수(관절 4 + 물체 x, y, φ)를 최소제곱으로 풉니다. 잔차 항은 접촉 거리, 미끄러짐 없음, 관절 한계, 마찰원뿔, 간섭, 매끄러움입니다. 여기에 <b>"물체 중심 = 목표 점"</b> 항을 넣으면 "물체 경로 → 관절각" 계산기가 됩니다. 잔차에 이미 목표 항(<code>goal</code>, 앞에서부터 6개 변수)이 있으므로 물체 x, y에만 걸리게 고치면 됩니다. 매 주기 측정 상태에서 시작해 몇 번만 반복하면 6-2와 같은 결과를 한계·간섭까지 지키며 얻습니다.</p>
+
+<!-- ============================================================ 7 -->
+<h2>7. 관절 각속도·움직임 계획</h2>
+<p>경로는 "어디를 지나는가"이고, 그걸 "언제 지나는가"로 바꾸는 것이 시간 배분입니다. 이 부분이 맞지 않으면 모터가 못 따라오고, 관절마다 늦는 정도가 달라 손가락이 벌어집니다.</p>
+
+<h3>7-1. 경로 → 시간: 각속도와 각가속도</h3>
+<div class="eq">
+$$\mathbf q=\mathbf q(s),\quad s=s(t)\qquad\Rightarrow\qquad \dot{\mathbf q}=\mathbf q'(s)\,\dot s,\qquad \ddot{\mathbf q}=\mathbf q'(s)\,\ddot s+\mathbf q''(s)\,\dot s^{2}$$
+<div class="read"><b>뜻</b>: s = 경로 진행도(프레임 번호). <b>관절 각속도</b> = 경로의 기울기 q′(이 구간에서 관절이 얼마나 많이 도는지) × 진행 속도 ṡ. <b>각가속도</b>에는 진행 속도를 바꾸는 항(s̈)과, 경로가 휘어서 생기는 항(q″ṡ²)이 있습니다. 관절이 많이 도는 구간에서는 같은 ṡ라도 각속도가 커집니다.</div>
+</div>
+<div class="eq">
+$$\dot s\le\min_j\frac{v_{max}}{|q_j'(s)|},\qquad \dot s\le\min_j\sqrt{\frac{a_{max}}{|q_j''(s)|}},\qquad \dot s(0)=\dot s(\text{끝})=0$$
+<div class="read"><b>시간 배분 규칙</b>: 모든 관절이 각속도 한계 v<sub>max</sub>와 가속도 한계 a<sub>max</sub>를 지키도록 구간마다 진행 속도 상한을 정합니다. 그다음 앞에서부터(가속 한계) 한 번, 뒤에서부터(감속 한계) 한 번 훑어 0에서 출발해 0으로 멈추게 합니다. 재생 창의 "HTML과 같은 속도 비율"을 끈 모드가 이 방식입니다.</div>
+</div>
+<div class="fig"><img class="mid" style="width:74%" src="figs/joint_speed_timing.png">
+<p class="cap">그림 7-1. 실제 경로(지름 30)의 관절각과 각속도. ② 페이지처럼 같은 간격으로 5초에 재생하면 굴리는 손가락 θ₂가 <b>최고 104°/s</b>까지 필요해 모터 프로파일 한계(41°/s)를 넘고, 시작과 끝에서 속도가 순간적으로 바뀝니다. ③ 각속도 20°/s, 각가속도 60°/s²로 시간을 배분하면 7.8초가 걸리지만 한계를 지키고 0에서 부드럽게 출발·정지합니다.</p></div>
+
+<h3>7-2. 속도 모양 (시작·정지를 부드럽게)</h3>
+<table>
+  <tr><th style="width:24%">모양</th><th style="width:38%">식 (τ = t/T, 0~1)</th><th>특징</th></tr>
+  <tr><td>같은 속도</td><td>\(s=\tau\)</td><td>시작·끝에서 속도가 순간 점프 → 충격, 모터 지연</td></tr>
+  <tr><td>3차 (플래너가 씀)</td><td>\(s=3\tau^2-2\tau^3\)</td><td>시작·끝 속도 0. 가속도는 순간 점프</td></tr>
+  <tr><td>5차 (최소 저크)</td><td>\(s=10\tau^3-15\tau^4+6\tau^5\)</td><td>속도·가속도 모두 0에서 시작·끝. 가장 부드러움, 최고 속도 = 평균의 1.875배</td></tr>
+  <tr><td>사다리꼴</td><td>가속(a<sub>max</sub>) → 등속(v<sub>max</sub>) → 감속</td><td>한계까지 써서 가장 빠름. DYNAMIXEL 프로파일이 이 방식</td></tr>
+</table>
+<p>세 개 이상의 점을 지날 때는 멈추지 않고 이어지도록, 경로 전체에 하나의 s(t)를 정하는 7-1의 방법이 좋습니다. 경로 자체가 계단처럼 튀면(3°씩 점프) 어떤 시간 배분으로도 순간 가속이 생깁니다. 그래서 먼저 경로를 매끄럽게 합니다(페이지의 "관절 궤적 부드럽게").</p>
+
+<h3>7-3. 관절끼리 맞추기 (동기화)</h3>
+<div class="eq">
+$$q_j^{cmd}(t)=q_j\big(s(t-\Delta_j)\big),\qquad \Delta_j=\tau_{max}-\tau_j$$
+<div class="read"><b>뜻</b>: 모든 관절이 <b>같은 경로 시점 s</b>에 있어야 손가락 사이 거리가 계획대로 유지됩니다. 한 관절이 늦으면(τ<sub>j</sub> = 그 모터의 지연) 다른 관절이 먼저 가 버려 그 순간 손가락이 벌어지고 물체가 빠집니다. 빠른 관절을 가장 느린 관절만큼 늦게 보내면 실제 손은 항상 경로 위에 있습니다. 재생 창의 "관절 지연 맞춤"이 이것이며, 지연을 재생 중에 자동으로 잽니다.</div>
+</div>
+
+<h3>7-4. 모터가 명령을 따라가는 방식</h3>
+<div class="fig"><img class="wide" src="figs/motor_lag.png">
+<p class="cap">그림 7-2. 물체를 쥐고 재생할 때 명령(파랑)과 실제(빨강). 굴리는 손가락 끝마디(ID1)는 약 0.4 s 늦고 3~4° 덜 감습니다. 받치는 손가락(ID4)은 약 0.17 s 늦습니다(P 1600, I 0, D 470, 프로파일 30/8).</p></div>
+<table>
+  <tr><th style="width:26%">원인</th><th style="width:36%">식·값</th><th>대응</th></tr>
+  <tr><td>프로파일 속도·가속도 한계</td><td>Profile Velocity 30 → 41°/s, Acceleration 8 → 172°/s²</td><td>경로 최고 각속도를 이보다 낮게(7-1), 또는 프로파일을 0(없음)으로 두고 부드러운 명령을 높은 주기(100~200 Hz)로 직접 보냄</td></tr>
+  <tr><td>P 제어의 추종 오차</td><td>움직이는 동안 오차 ≈ 속도 / 게인 (빠를수록 커짐)</td><td>속도 앞먹임 게인(주소 78), 가속도 앞먹임(주소 76), P 게인 올리기</td></tr>
+  <tr><td>하중에 의한 처짐</td><td>오차 ≈ 하중 토크 / P 게인 (I = 0이면 계속 남음)</td><td>I 게인 50~100, 처짐만큼 미리 더 감기(백래시 보정), 모델에는 <b>측정 관절각</b> 사용</td></tr>
+  <tr><td>관절마다 다른 지연</td><td>ID1 약 0.41 s, 나머지 약 0.15 s</td><td>관절 지연 맞춤(7-3), 또는 6-4 MPC가 외란으로 흡수</td></tr>
+</table>
+
+<h3>7-5. 특이 자세 근처에서는 속도를 줄인다</h3>
+<div class="eq">
+$$\dot{\mathbf q}=J^{\mathsf T}\big(JJ^{\mathsf T}+\lambda^2 I\big)^{-1}\dot{\mathbf x},\qquad \text{조작도 } w=\sqrt{\det(JJ^{\mathsf T})}$$
+<div class="read"><b>뜻</b>: 손가락이 거의 펴졌거나 접촉점이 관절 바로 위에 오면 J가 특이해져, 작은 물체 속도에도 관절 속도가 커집니다. 감쇠 최소제곱(λ)으로 관절 속도를 제한하고, 조작도 w가 작아지는 구간에서는 경로 진행 속도 ṡ를 같이 줄입니다.</div>
+</div>
+
+<h3>7-6. 관성력은 무시해도 되나 (확인)</h3>
+<p>각속도 20°/s, 각가속도 60°/s²(1.05 rad/s²)면 링크 무게중심의 가속도는 0.1~0.2 m/s² 정도입니다. 관성력은 0.2 kg × 0.1 + 0.064 kg × 0.16 ≈ <b>0.03 N</b>으로, 접촉력 3~5 N의 1% 아래입니다. 따라서 이 속도에서는 접촉점 계산의 "천천히 움직임" 가정이 성립합니다. 페이지처럼 104°/s로 급하게 움직이면 관성력보다 모터 지연이 더 큰 문제입니다.</p>
+
+<!-- ============================================================ 8 -->
+<h2>8. 진행 순서와 검증 방법</h2>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:25%">단계</th><th style="width:44%">할 일</th><th>확인 지표</th></tr>
+  <tr><td>0</td><td>준비</td><td>접촉 로그와 재생 로그에 같은 시계(ROS 시간) 넣기. 지름별 갈 수 있는 범위 계산</td><td>두 로그를 시간으로 합칠 수 있음</td></tr>
+  <tr><td>1</td><td>정지 상태 정확도</td><td>원통을 알려진 위치(지그)에 두고 쥔 채 접촉 추정·관절 추정 중심을 실제 위치와 비교. 힘 3/5/10 N</td><td>중심 오차 [mm]</td></tr>
+  <tr><td>2</td><td>오프라인 추정</td><td>기존 로그로 시간에 따른 p̂ 계산 → 경로 파일의 물체 위치와 비교</td><td>경로 대비 오차, 두 추정 차이 e</td></tr>
+  <tr><td>3</td><td>온라인 추정</td><td>접촉 노드가 법선·링크·힘도 내보내게 하고 <code>/hand/object_center</code> + RViz 표시</td><td>30 Hz로 표시됨</td></tr>
+  <tr><td>4</td><td>시작 자세 자동화</td><td>5-2 순서 구현 (닫다가 접촉에서 멈춤, 위치 확인)</td><td>시작 위치 오차, 성공률</td></tr>
+  <tr><td>5</td><td>개루프 재생 + 감시</td><td>지금 재생 창 그대로, p̂·접촉력·미끄러짐 여유 기록</td><td>접촉 유지율, 낙하 시점</td></tr>
+  <tr><td>6</td><td>폐루프</td><td>6-3 → 6-4(MPC) 순서로. 쥐는 힘 유지(6-5) 포함, K<sub>p</sub> 작게 시작</td><td>중심 추종 RMS·최대 오차</td></tr>
+  <tr><td>7</td><td>일반화</td><td>지름 28~40 mm, 다른 경로, 직육면체(4-4)</td><td>경로 완료율, 반복성</td></tr>
+</table>
+
+<h3>8-1. 카메라 없이 결과를 확인하는 방법 (평가에만 씀, 제어에는 안 씀)</h3>
+<table>
+  <tr><th style="width:28%">방법</th><th>내용과 주의</th></tr>
+  <tr><td>지그 위치</td><td>알려진 위치에 물체를 두고 쥠. 정지 상태만 확인 가능</td></tr>
+  <tr><td>위에서 찍는 휴대폰 영상</td><td>격자 종이 + 원통 끝면 점 표시. 나중에 몇 장면만 손으로 잼 (논문의 카메라 역할을 평가용으로만)</td></tr>
+  <tr><td>원통 중심에 펜</td><td>가는 펜을 축에 꽂아 아래 종이에 궤적을 그림. 펜 마찰이 물체에 힘을 더하므로 가볍게</td></tr>
+  <tr><td>두 추정 비교</td><td>관절 추정과 접촉 추정의 차이. 둘 다 같은 오차를 가질 수 있음</td></tr>
+</table>
+
+<h3>8-2. 지표</h3>
+<table>
+  <tr><th style="width:28%">지표</th><th>정의</th></tr>
+  <tr><td>중심 추종 오차</td><td>경로 대비 RMS, 최대 \(\lVert\hat{\mathbf p}(t)-\mathbf p_d(t)\rVert\) [mm]</td></tr>
+  <tr><td>추정 오차</td><td>\(\lVert\hat{\mathbf p}-\mathbf p_{true}\rVert\) (지그·영상 기준) [mm]</td></tr>
+  <tr><td>접촉 유지율</td><td>두 손가락 모두 |F| ≥ 1.5 N인 시간 비율</td></tr>
+  <tr><td>경로 완료율</td><td>떨어뜨리거나 막히지 않고 끝 프레임까지 간 비율</td></tr>
+</table>
+
+<!-- ============================================================ 9 -->
+<h2>9. 참고</h2>
+<h3>9-1. 관련 파일</h3>
+<table>
+  <tr><th style="width:42%">파일</th><th>내용</th></tr>
+  <tr><td><code>contact_sensing/contact_demo.launch.py</code></td><td>센서 2개, 접촉 추정, 모터, RViz, 슬라이더 실행 (<code>part:=hand</code>)</td></tr>
+  <tr><td><code>contact_sensing/hand_contact_node.py</code></td><td>접촉점 추정: 영점, 필터, 보정, 무게 보정, 교점, 표시, 기록</td></tr>
+  <tr><td><code>contact_sensing/contact_estimator.py</code></td><td>작용선 ∩ 메시 계산</td></tr>
+  <tr><td><code>contact_sensing/traj_player.py</code></td><td>경로 재생: 시간 배분, 관절 지연 맞춤, 백래시 보정, 조임</td></tr>
+  <tr><td><code>demo_workspace (1).html</code></td><td>플래너, 경로 저장 (JSON: 관절각 <code>th</code>, 물체 위치 <code>obj</code>, 접촉 <code>c</code>)</td></tr>
+  <tr><td><code>hand_part/hand.json</code>, <code>sensor_calib.json</code></td><td>손 모형(관절축, 질량, 센서 위치), 센서 보정값</td></tr>
+  <tr><td><code>contact_sensing/logs/</code></td><td><code>hand_contact_*.csv</code>(접촉), <code>traj_play_*.csv</code>(명령·실제 관절각)</td></tr>
+</table>
+
+<h3>9-2. 용어</h3>
+<table>
+  <tr><th style="width:24%">용어</th><th>뜻</th></tr>
+  <tr><td>렌치</td><td>힘 F 3개 + 모멘트 M 3개</td></tr>
+  <tr><td>힘 작용선</td><td>M = c × F를 만족하는 점들의 직선. 접촉점은 이 위에 있음</td></tr>
+  <tr><td>마찰원뿔</td><td>미끄러지지 않는 힘 방향 범위: |F<sub>t</sub>| ≤ μF<sub>n</sub></td></tr>
+  <tr><td>grasp matrix G</td><td>물체 속도 ↔ 물체 위 접촉점 속도</td></tr>
+  <tr><td>hand Jacobian J<sub>h</sub></td><td>관절 속도 ↔ 손가락 위 접촉점 속도</td></tr>
+  <tr><td>굴림 (미끄러짐 없음)</td><td>맞닿은 두 점의 속도가 같아서 접촉점만 옮겨 감</td></tr>
+  <tr><td>MPC</td><td>앞으로 몇 단계를 예측해 오차와 입력 변화를 함께 줄이는 입력을 매 순간 다시 계산</td></tr>
+  <tr><td>앞먹임</td><td>오차가 생기기 전에 알고 있는 목표 속도를 미리 넣는 것</td></tr>
+</table>
+
+<h3>9-3. 문헌</h3>
+<ol class="small" style="font-size:8.6pt">
+  <li>B. Calli, A. M. Dollar, "Vision-based model predictive control for within-hand precision manipulation with underactuated grippers," ICRA 2017, pp. 2839–2845.</li>
+  <li>B. Calli, A. M. Dollar, "Vision-based precision manipulation with underactuated hands: Simple and effective solutions for dexterity," IROS 2016. (PMP 원 논문, 위 논문의 [8])</li>
+  <li>A. Bicchi, J. K. Salisbury, D. L. Brock, "Contact sensing from force measurements," Int. J. Robotics Research 12(3), 1993. (F/T로 접촉점 구하기)</li>
+  <li>D. J. Montana, "The kinematics of contact and grasp," Int. J. Robotics Research 7(3), 1988. (굴림 접촉)</li>
+  <li>R. M. Murray, Z. Li, S. S. Sastry, A Mathematical Introduction to Robotic Manipulation, CRC Press, 1994. (grasp matrix, hand Jacobian)</li>
+  <li>E. F. Camacho, C. Bordons, Model Predictive Control, Springer, 2007. (논문의 MPC 정식화)</li>
+  <li>프로젝트 폴더 <code>Arbitrary_Surface_Contact_Sensing_Method_for_Physical_HumanRobot_Interaction.pdf</code> (임의 표면 접촉 센싱)</li>
+</ol>
+
+</body>
+</html>

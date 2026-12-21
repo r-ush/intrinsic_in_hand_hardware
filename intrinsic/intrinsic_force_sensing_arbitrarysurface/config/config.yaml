@@ -1,0 +1,17 @@
+filename: "/home/aidin-dawoon/aidin_robot_ws/230921_path_1.txt"
+mesh_directory: "/home/aidin-dawoon/aidin_ws/src/aidin_robot_framework/intrinsic_force_sensing_arbitrarysurface/meshes/fingertip_rubber.STL"
+ftread_cnt_min: 30
+ftvalue_lpf_coeff: 0.05
+mesh_transformation:
+    - 0.0
+    - -1.0
+    - 0.0
+    - 0.01
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.01
+    - 0.0
+    - 0.0
+    - 1.0
+    - 0.0111

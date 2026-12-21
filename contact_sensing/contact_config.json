@@ -1,0 +1,65 @@
+{
+  "part": "cylinder",
+  "parts": {
+    "cylinder": {
+      "mesh": "../Cylinder_Test_Part_D60_Closed/Cylinder_Test_Part_D60_Closed/control_pc/contact_outer_surface_m.npz",
+      "stl": "../Cylinder_Test_Part_D60_Closed/Cylinder_Test_Part_D60_Closed/AFT200_cylinder_D60_H80_closed.stl",
+      "contact_regions": [1, 2, 3],
+      "edge_snap": "cylinder"
+    },
+    "finger": {
+      "force_moment_crosstalk": [[-1.3411, -1.7387, 3.8445], [0.6492, -0.5357, 0.2766], [0.0, 0.0, 0.0]],
+      "moment_offset_z_m": 0.01442,
+      "mesh": "../finger_part/finger_ym/contact_surface_m.npz",
+      "stl": "../finger_part/finger_ym/contact_surface_m.stl",
+      "kinematics": "../finger_part/finger_ym/part_spec.json",
+      "joint_topic": "/finger/joint_states",
+      "gravity_sensor": [0.0, 0.0, -9.81],
+      "gravity_compensation": true,
+      "mass_kg": null,
+      "display_meshes": [
+        {"file": "../finger_part/finger_ym/finger_base_m.stl", "group": 0, "rgba": [0.78, 0.78, 0.82, 0.55]},
+        {"file": "../finger_part/finger_ym/finger_link1_m.stl", "group": 1, "rgba": [0.78, 0.78, 0.82, 0.55]},
+        {"file": "../finger_part/finger_ym/finger_link2_m.stl", "group": 2, "rgba": [0.85, 0.8, 0.7, 0.6]},
+        {"file": "../finger_part/finger_ym/sensor_base_m.stl", "rgba": [0.25, 0.4, 0.85, 0.8]}
+      ],
+      "contact_regions": [1, 2, 3, 4, 5, 6, 7],
+      "edge_snap": null,
+      "R_sensor_from_part": [[-0.007694, 0.897479, 0.440991], [0.926139, -0.159913, 0.341606], [0.377104, 0.411047, -0.82996]],
+      "yaw_deg": 90.0
+    },
+    "lshape": {
+      "mesh": "../Cylinder_Test_Part_D60_Closed/L_Shape_Test_Part/contact_surface_m.npz",
+      "stl": "../Cylinder_Test_Part_D60_Closed/L_Shape_Test_Part/AFT200_L_shape_W80_D50_H80.stl",
+      "contact_regions": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "edge_snap": null,
+      "yaw_deg": -45.0
+    }
+  },
+  "input_topic": "/aft200/wrench",
+  "frame_id": "aft200_part",
+
+  "wrench_sign": 1,
+  "yaw_deg": 45.0,
+  "p_sensor_to_part_m": [0.0, 0.0, 0.00925],
+  "R_sensor_from_part": null,
+
+  "tare_seconds": 1.0,
+  "filter_cutoff_hz": 5.0,
+  "fast_cutoff_hz": 35.0,
+  "position_min_N": 5.0,
+  "show_low_force_estimate": false,
+  "force_on_N": 1.5,
+  "force_off_N": 1.0,
+  "estimate_rate_hz": 50.0,
+  "approx_tolerance_mm": 6.0,
+  "friction_coef": 1.0,
+  "edge_band_mm": 3.0,
+  "edge_band_near_hole_mm": 1.0,
+  "display_smoothing_hz": 2.0,
+  "force_weighted_display": false,
+  "trail_points": 200,
+  "trail_seconds": 3.0,
+
+  "notes": "Any setting can also be put inside parts.<name> to override it for that part only (e.g. yaw_deg if the L-shape is bolted at a different angle). wrench_sign, yaw_deg, p_sensor_to_part_m are initial guesses, not measured. Calibrate them with the press test in README.md. p is from the sensor's moment origin to the part origin (centre of the mating face), in sensor axes, metres. R_sensor_from_part (3x3) replaces the plain yaw; if both are set, yaw_deg is applied on top (R = Rz(yaw_deg) R_sensor_from_part). display_meshes (optional) are drawn in RViz as mesh files instead of the stl triangle list; 'group' makes a mesh follow that finger link. kinematics (finger): joints and link masses from part_spec.json, posed by joint_topic; mass_kg [base, link1, link2] overrides the estimated masses; gravity_sensor is gravity in sensor axes (sensor lying flat, +Z up)."
+}

@@ -1,0 +1,38 @@
+{
+  "configurations": [
+    {
+      "browse": {
+        "databaseFilename": "${default}",
+        "limitSymbolsToIncludedHeaders": false
+      },
+      "includePath": [
+        "/home/aidin-dawoon/code_workspace/tracker_based_task_emulation/devel/include/**",
+        "/home/aidin-dawoon/aidin_ws/devel/include/**",
+        "/home/aidin-dawoon/ws_urcontrol/devel/include/**",
+        "/opt/ros/noetic/include/**",
+        "/usr/local/include/**",
+        "/usr/local/include/**",
+        "/usr/local/include/**",
+        "/home/aidin-dawoon/aidin_ws/src/aidin_robot_framework/aidin_controllers/include/**",
+        "/home/aidin-dawoon/aidin_ws/src/aidin_robot_framework/aidin_ifs_algorithm/include/**",
+        "/home/aidin-dawoon/aidin_ws/src/aidin_robot_framework/aidin_qt_gui/include/**",
+        "/home/aidin-dawoon/aidin_ws/src/aidin_robot_framework/aidin_robot_interface/include/**",
+        "/home/aidin-dawoon/aidin_ws/src/aidin_robot_framework/aidin_rqt_plugin/include/**",
+        "/home/aidin-dawoon/aidin_ws/src/gene_gpio_ros/include/**",
+        "/home/aidin-dawoon/aidin_ws/src/intrinsic_force_sensing_algorithm/include/**",
+        "/home/aidin-dawoon/aidin_ws/src/aidin_robot_framework/intrinsic_force_sensing_arbitrarysurface/include/**",
+        "/home/aidin-dawoon/aidin_ws/src/aidin_robot_framework/surface_mesh_generator/include/**",
+        "/home/aidin-dawoon/ws_urcontrol/src/Universal_Robots_ROS_Driver/ur_calibration/include/**",
+        "/home/aidin-dawoon/ws_urcontrol/src/universal_robot/ur_kinematics/include/**",
+        "/home/aidin-dawoon/ws_urcontrol/src/Universal_Robots_ROS_Driver/ur_robot_driver/include/**",
+        "/usr/include/**"
+      ],
+      "name": "ROS",
+      "intelliSenseMode": "gcc-x64",
+      "compilerPath": "/usr/bin/gcc",
+      "cStandard": "gnu11",
+      "cppStandard": "c++14"
+    }
+  ],
+  "version": 4
+}

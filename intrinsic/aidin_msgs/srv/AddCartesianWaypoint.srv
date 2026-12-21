@@ -1,0 +1,5 @@
+# add waypoint to the trajectory
+aidin_msgs/CartesianTrajectoryPoint waypoint
+---
+# Return this zeros is successful or not
+bool bSucess

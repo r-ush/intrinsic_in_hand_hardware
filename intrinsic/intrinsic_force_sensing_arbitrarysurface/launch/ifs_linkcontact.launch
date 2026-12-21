@@ -1,0 +1,24 @@
+<?xml version="1.0" ?>
+<launch>
+  <arg name="model" default="$(find intrinsic_force_sensing_arbitrarysurface)/urdf/fingertip_model.urdf"/>
+  <arg name="rvizconfig" default="$(find intrinsic_force_sensing_arbitrarysurface)/rviz/urdf.rviz" />
+  <param name="robot_description" command="$(find xacro)/xacro --inorder $(arg model)" />
+
+  <arg name="plate" default="$(find intrinsic_force_sensing_arbitrarysurface)/urdf/plate.urdf"/>
+  <param name="plate_description" command="$(find xacro)/xacro --inorder $(arg plate)" />
+
+  <node name='robot_state_publisher' pkg='robot_state_publisher' type='robot_state_publisher' />
+
+  <rosparam command="load" file="$(find intrinsic_force_sensing_arbitrarysurface)/config/config.yaml" />
+
+  <arg name="ftread_freq" default="500"/>
+  <arg name="can_id" default="can0"/>
+  <arg name="threshold" default="3"/>
+
+  <!-- <node name="node_ftread" pkg="aidin_fts_interface" type="main_fts_interface" /> -->
+  <!-- <node name="node_ftread" pkg="intrinsic_force_sensing_arbitrarysurface" type="main_aidinread" args="$(arg ftread_freq) $(arg can_id)" /> -->
+  <node name="rviz" pkg="rviz" type="rviz" args="-d $(arg rvizconfig)" required="true" />
+  <node name="node_ifs" pkg="intrinsic_force_sensing_arbitrarysurface" type="main_ifs" output="screen" args="$(arg threshold)" />
+</launch>
+
+

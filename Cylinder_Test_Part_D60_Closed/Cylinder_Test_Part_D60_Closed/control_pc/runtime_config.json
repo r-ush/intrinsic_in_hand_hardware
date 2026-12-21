@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "mesh": "contact_outer_surface_m.npz",
+  "units": {
+    "position": "m",
+    "force": "N",
+    "torque": "N*m",
+    "time": "s"
+  },
+  "calibration_status": "UNSET_REQUIRES_HARDWARE_CONFIRMATION",
+  "channel_order_after_driver": [
+    "Fx",
+    "Fy",
+    "Fz",
+    "Mx",
+    "My",
+    "Mz"
+  ],
+  "sensor_frame_id": null,
+  "R_sensor_from_part": null,
+  "p_sensor_to_part_origin_in_sensor_m": null,
+  "reported_wrench_sign_to_external_on_part": null,
+  "measured_sample_rate_hz": null,
+  "force_on_threshold_N": null,
+  "force_off_threshold_N": null,
+  "filter_type": null,
+  "filter_cutoff_hz": null,
+  "initial_contact_region_ids": [
+    1
+  ],
+  "initial_contact_height_range_m": [
+    0.012,
+    0.078
+  ],
+  "gravity_handling": "Stationary fixed-pose tare for first trial; re-tare after changing pose. Moving tests require mass/COM and gravity/inertia compensation.",
+  "notes": "Fill measured transform, sign, thresholds and acquisition/filter settings before hardware localisation. Never index a neighbor of -1; it means search boundary."
+}

@@ -1,0 +1,6 @@
+[submodule "adin_aft200d80_eCANSender"]
+	path = adin_aft200d80_eCANSender
+	url = https://github.com/MeChanJshim/adin_aft200d80_eCANSender.git
+[submodule "reference/Neuromeka_AFT200-D80-C"]
+	path = reference/Neuromeka_AFT200-D80-C
+	url = https://github.com/ddoihyun/Neuromeka_AFT200-D80-C.git

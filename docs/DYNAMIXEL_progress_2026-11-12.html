@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DYNAMIXEL 손가락 제어 작업 기록</title>
+<style>
+  @page { size: A4; margin: 15mm 16mm 12mm; }
+  :root { --ink:#1c2430; --muted:#5b6675; --line:#d5dbe3; --soft:#f3f5f8; --accent:#1f5f99; --warn:#9a5a00; --warnbg:#fdf5e7; --ok:#1d7a46; --okbg:#eaf6ee; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin:0; color:var(--ink); background:#fff; font-family:"Noto Sans CJK KR",sans-serif; font-size:9.5pt; line-height:1.55; word-break:keep-all; }
+  h1 { font-size:20pt; line-height:1.25; margin:0 0 3pt; }
+  .sub { color:var(--muted); margin:0 0 12pt; padding-bottom:9pt; border-bottom:1.5pt solid var(--ink); }
+  h2 { font-size:12.5pt; margin:15pt 0 5pt; color:var(--accent); break-after:avoid; }
+  h3 { font-size:10pt; margin:9pt 0 3pt; break-after:avoid; }
+  p { margin:0 0 5pt; }
+  ul, ol { margin:0 0 6pt; padding-left:15pt; }
+  li { margin-bottom:2pt; }
+  table { width:100%; border-collapse:collapse; margin:3pt 0 8pt; break-inside:avoid; font-size:8.9pt; }
+  th { text-align:left; background:var(--soft); font-weight:700; }
+  th,td { border:0.6pt solid var(--line); padding:3pt 6pt; vertical-align:top; }
+  code,pre { font-family:"Noto Sans Mono CJK KR",monospace; }
+  code { font-size:8.5pt; background:var(--soft); padding:0 2.5pt; border-radius:2pt; white-space:nowrap; }
+  pre { font-size:8.4pt; line-height:1.45; background:var(--soft); border-left:2.5pt solid var(--accent); padding:6pt 8pt; margin:3pt 0 8pt; white-space:pre-wrap; word-break:break-all; break-inside:avoid; }
+  .note { background:var(--warnbg); border-left:2.5pt solid var(--warn); padding:5pt 8pt; margin:4pt 0 8pt; break-inside:avoid; }
+  .done { color:var(--ok); font-weight:700; }
+  .todo { color:var(--warn); font-weight:700; }
+  .flow { display:flex; align-items:stretch; margin:4pt 0 9pt; break-inside:avoid; }
+  .node { flex:1; border:0.8pt solid var(--accent); border-radius:3pt; padding:5pt 7pt; font-size:8.5pt; line-height:1.4; }
+  .node b { display:block; font-size:9.5pt; }
+  .link { width:60pt; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:7.8pt; color:var(--muted); text-align:center; }
+  .link i { display:block; width:100%; height:1pt; background:var(--accent); margin:2pt 0; }
+  .small { font-size:8.5pt; color:var(--muted); }
+  .formula { font-family:"Noto Sans Mono CJK KR",monospace; font-size:8.8pt; background:var(--soft); padding:5pt 8pt; margin:3pt 0 8pt; break-inside:avoid; }
+  a { color:var(--accent); text-decoration:none; }
+  /* 그림 (이 문서에서 추가) */
+  .figs { display:flex; gap:6pt; margin:4pt 0 3pt; break-inside:avoid; }
+  .figs img { flex:1; min-width:0; width:100%; border:0.6pt solid var(--line); }
+  .cap { font-size:8.2pt; color:var(--muted); margin:0 0 9pt; }
+  img.wide { width:100%; border:0.6pt solid var(--line); margin:4pt 0 3pt; }
+</style>
+</head>
+<body>
+
+<h1>DYNAMIXEL 손가락 제어 작업 기록</h1>
+<p class="sub">XM430 × 4 연결 → 모터별 각도·속도 → 손가락 관절각 제어 → 플래너 경로 시뮬레이션·실제 재생 → XM430 형상 표시 · 2026-11-12 · 작업 폴더 <code>~/kotaiho/in_hand_project</code></p>
+
+<h2>요약</h2>
+<table>
+  <tr><th style="width:34%">항목</th><th style="width:15%">상태</th><th>내용</th></tr>
+  <tr><td>모터 4개 연결, 동시 구동</td><td class="done">완료</td><td>ID 중복 해결 → ID 1~4, Sync Write/Read로 4개 동시 이동 확인</td></tr>
+  <tr><td>모터별 각도·속도 지정</td><td class="done">완료</td><td><code>move_angles.py</code>. Drive Mode를 속도기반(0)으로 바꿔 모터별 속도 동작 확인 (4장)</td></tr>
+  <tr><td>손가락 관절각 제어</td><td class="done">완료</td><td><code>finger_joint.py</code>, 전류기반 위치제어(모드 5). 실제 모터 오차 0.4° 이내 (5장)</td></tr>
+  <tr><td>플래너 경로 저장</td><td class="done">완료</td><td><code>workspaceV3.html</code>에 <b>경로 저장 (JSON)</b> 버튼 추가 (6장)</td></tr>
+  <tr><td>시뮬레이션 (모터 없이)</td><td class="done">완료</td><td><code>--sim</code>, <code>--fake</code>. HTML과 같은 형상, 목표·실제 자세 겹쳐 표시</td></tr>
+  <tr><td>플래너 경로 실제 모터 재생</td><td class="done">완료</td><td>30초, 261프레임. 계획 대비 최대 오차 0.8 ~ 1.7° (7장)</td></tr>
+  <tr><td>XM430 형상 표시</td><td class="done">구현</td><td>STL 외곽선을 관절 위치에 표시. 몸체 고정 + 혼이 링크 구동 (8장)</td></tr>
+  <tr><td>손가락 조립 후 캘리브레이션</td><td class="todo">미실시</td><td>현재 0점은 조립 전 모터 단독 임시값. 링크 치수도 미정</td></tr>
+</table>
+
+<h2>1. 하드웨어 구성</h2>
+<div class="flow">
+  <div class="node"><b>PC</b>Ubuntu, Python 3.10<br><code>/dev/ttyUSB0</code></div>
+  <div class="link">USB<i></i></div>
+  <div class="node"><b>U2D2</b>USB ↔ RS-485<br>4핀 포트 사용</div>
+  <div class="link">4핀<i></i>RS-485</div>
+  <div class="node"><b>U2D2 Power Hub</b>DC 12.0 V 잭<br>스위치 ON</div>
+  <div class="link">4핀<i></i>57600 bps</div>
+  <div class="node"><b>XM430 × 4</b>ID 1, 2, 3, 4<br>Protocol 2.0</div>
+</div>
+<table>
+  <tr><th style="width:30%">항목</th><th>값</th></tr>
+  <tr><td>모터</td><td>ID1·ID3 = XM430-<b>W210</b> (model 1030), ID2·ID4 = XM430-<b>W350</b> (model 1020). 같은 코드로 제어, 속도·토크만 다름</td></tr>
+  <tr><td>관절 매핑</td><td><b>ID1 = 왼손 θ₁, ID2 = 왼손 θ₂, ID3 = 오른손 θ₁, ID4 = 오른손 θ₂</b> (플래너 관절각 순서와 같음)</td></tr>
+  <tr><td>각도 기준</td><td>θ = 0 손가락을 편 자세, θ &gt; 0 상대 손가락 쪽으로 굽힘</td></tr>
+  <tr><td>소프트웨어</td><td><code>dynamixel-sdk</code> 4.1.0, matplotlib 3.9, Node.js 20 (플래너 경로 테스트용)</td></tr>
+</table>
+
+<h3>손가락 구조와 모터 위치</h3>
+<pre>          손끝
+           │  링크2 (l₂)
+   ID2/ID4 ●  관절 2 (θ₂) — 모터 몸체는 링크1 끝에 고정, 혼이 링크2를 돌림
+           │  링크1 (l₁)
+   ID1/ID3 ●  관절 1 (θ₁) — 모터 몸체는 센서 위에 고정, 혼이 링크1을 돌림
+       [ 센서 ]   왼손 = 센서 A / 오른손 = 센서 B,  두 θ₁ 축 사이 거리 = d</pre>
+<p>링크 길이·두께는 아직 정해지지 않았습니다. 제어는 관절각만으로 하고, 화면 그림에는 임시 치수(d 110, l₁ 112, l₂ 60, b 30 mm)를 씁니다.</p>
+
+<h3>현재 모터 설정값</h3>
+<table>
+  <tr><th>ID</th><th>모델</th><th>Operating Mode</th><th>Drive Mode</th><th>Homing Offset</th><th>Velocity Limit</th></tr>
+  <tr><td>1</td><td>W210</td><td>3</td><td>0 (속도기반)</td><td class="todo">−2100</td><td>330</td></tr>
+  <tr><td>2</td><td>W350</td><td>3</td><td>0</td><td>0</td><td>200</td></tr>
+  <tr><td>3</td><td>W210</td><td>3</td><td>0</td><td>0</td><td>330</td></tr>
+  <tr><td>4</td><td>W350</td><td>3</td><td>0</td><td>0</td><td>200</td></tr>
+</table>
+<p class="small">평소 모드 3. 손가락 스크립트 실행 중에만 모드 5로 바꾸고 종료 시 복구합니다. ID1의 Homing Offset은 이전에 Wizard에서 설정된 값으로 보이며 그대로 두고 코드에서 처리했습니다 (5장).</p>
+
+<h2>2. 소프트웨어 구성</h2>
+<table>
+  <tr><th style="width:36%">경로 (<code>~/kotaiho/in_hand_project/</code>)</th><th>내용</th></tr>
+  <tr><td><code>scan_motors.py</code></td><td>ID·Baud·모드·위치·전압·HW 에러 확인</td></tr>
+  <tr><td><code>set_id.py</code></td><td>ID 변경 (모터 1개만 연결한 상태에서)</td></tr>
+  <tr><td><code>test_4motors.py</code></td><td>4개 동시 이동 후 복귀 (Sync Write/Read 테스트)</td></tr>
+  <tr><td><code>move_angles.py</code></td><td>모터별 각도(0~360°)·속도 지정, 대화형</td></tr>
+  <tr><td><code>finger_hw.py</code></td><td>공통 모듈: 모드 5 설정, 각도↔틱 변환, 0점 재정렬, 가상 모터 <code>SimFingers</code></td></tr>
+  <tr><td><code>finger_calibrate.py</code></td><td>관절 0점·방향 측정 → <code>finger_calib.json</code></td></tr>
+  <tr><td><code>finger_joint.py</code></td><td>관절각(θ₁, θ₂) 직접 제어, <code>--sim</code> 지원</td></tr>
+  <tr><td><code>finger_roll.py</code></td><td>플래너 경로 재생 (<code>--sim</code>, <code>--fake</code>, <code>--live</code>, 실제) + 시뮬레이션 화면</td></tr>
+  <tr><td><code>motor_shape.py</code></td><td>XM430 STL → 2D 외곽선 (캐시 <code>XM430_motor/XM430_outline.json</code>)</td></tr>
+  <tr><td><code>workspaceV3.html</code></td><td>손가락 굴리기 플래너 + 경로 저장 버튼 (V2는 그대로 보존)</td></tr>
+  <tr><td><code>data/</code></td><td>예제 경로 <code>finger_traj_tip_example.json</code>, 재생 기록 <code>finger_roll_*.csv</code></td></tr>
+  <tr><td><code>docs/notion/</code></td><td>Notion용 정리 (Markdown + 이미지, 전체 코드 부록 포함)</td></tr>
+</table>
+
+<h3>사용한 Control Table 주소 (XM430, Protocol 2.0)</h3>
+<table>
+  <tr><th style="width:12%">주소</th><th style="width:30%">이름</th><th>비고</th></tr>
+  <tr><td>7 / 10 / 11</td><td>ID / Drive Mode / Operating Mode</td><td>EEPROM, 토크 OFF에서만 변경. Drive Mode bit2 = 1이면 시간기반 프로파일</td></tr>
+  <tr><td>20 / 38 / 44</td><td>Homing Offset / Current Limit / Velocity Limit</td><td>EEPROM</td></tr>
+  <tr><td>64 / 70</td><td>Torque Enable / Hardware Error Status</td><td>bit5 과부하, bit2 과열</td></tr>
+  <tr><td>102 / 112 / 116</td><td>Goal Current / Profile Velocity / Goal Position</td><td>전류 1 = 2.69 mA, 속도 1 = 0.229 rpm</td></tr>
+  <tr><td>126 ~ 135</td><td>Present Current / Velocity / Position</td><td>10바이트를 Sync Read 한 번으로</td></tr>
+</table>
+
+<h2>3. 모터 4개 연결</h2>
+<pre>sudo chmod 666 /dev/ttyUSB0          # USB를 다시 꽂으면 풀림
+sudo usermod -aG dialout $USER       # 영구 해결 (재로그인 후 적용)
+python3 scan_motors.py               # [57600 bps] 발견: ID [1, 2, 3, 4]
+python3 test_4motors.py              # 4개 동시 300틱(약 26°) 이동 후 복귀</pre>
+<div class="note"><b>ID 중복:</b> 4개를 연결하니 ID 2만 보이고 전압·위치 읽기에서 <code>Incorrect status packet</code>. 같은 ID의 모터가 여러 개라 응답이 충돌한 것이었습니다. 허브 스위치를 끄고 <b>모터를 하나씩만 연결</b>해 <code>python3 set_id.py 2</code>, <code>3</code>, <code>4</code>로 바꿨습니다. ID는 EEPROM이라 전원을 꺼도 유지됩니다.</div>
+<ul>
+  <li><b>스캔 "모터 없음":</b> 전체 호출(<code>broadcastPing</code>)이 응답 4개를 받지 못했습니다. ID를 하나씩 <code>ping</code> 하도록 바꿨습니다.</li>
+  <li><b>동시 구동:</b> <code>GroupSyncWrite</code>로 목표위치 4개를 한 패킷에 보내고, <code>GroupSyncRead</code>로 현재위치를 한 번에 읽습니다. Position Limit(0~4095)을 넘지 않도록 중앙(2048) 방향으로 움직입니다.</li>
+  <li>모터 프로그램(Wizard, VS Code, 터미널)은 <b>한 번에 하나만</b> 실행합니다. 케이블 변경은 전원 OFF 상태에서 합니다.</li>
+</ul>
+
+<h2>4. 모터별 각도·속도 지정</h2>
+<pre>python3 move_angles.py 90 180 45 270                    # ID1~4 각도, 한 번 이동
+python3 move_angles.py 90 180 45 270 --vel 30 80 30 80  # 속도도 지정
+python3 move_angles.py                                  # 대화형
+&gt; 90 90 90 90      &gt; 90 (4개 모두)      &gt; 90 - - 270 ('-' 유지)      &gt; v 30 80 - 100      &gt; q</pre>
+<p>각도는 0° = 0, 180° = 2048, 360° = 4095. 속도는 1 = 0.229 rpm (50 ≈ 11.5 rpm), 0 = 최대. W210은 330, W350은 200을 넘기지 않습니다. 쉼표나 대괄호(<code>90,90,90,90</code>)도 받도록 입력 처리를 넓혔습니다.</p>
+<div class="note"><b>속도가 모터마다 다르게 안 먹음:</b> 4개 모두 Drive Mode = 4(시간기반)여서 Profile Velocity가 "이동 시간(ms)"으로 해석됐습니다(50 = 0.05초 안에 도착). Drive Mode를 0(속도기반)으로 바꿨고, 스크립트가 시작할 때마다 0으로 맞춥니다.</div>
+<div class="note"><b>ID4 과부하(Overload):</b> 355°→90° 이동 중 239°에서 기구에 걸려 Hardware Error Status = 32(bit5)가 되고 토크가 꺼졌습니다. 이후 모든 응답에 에러 플래그가 붙어 스크립트가 바로 멈췄습니다. 원인을 없앤 뒤 재부팅으로 해제했고, 시작할 때 에러를 확인해 원인 출력 + 재부팅 여부를 묻도록 추가했습니다.</div>
+
+<h2>5. 손가락 관절 제어</h2>
+<h3>원리</h3>
+<div class="formula">틱 = 0점_틱 + 방향(±1) × θ × 4096/360<br>
+0점 재정렬: zero_eff = present − wrap(present − zero_saved),  wrap → [−2048, 2048)</div>
+<ul>
+  <li><b>캘리브레이션:</b> 모터마다 0점(편 자세의 틱)과 방향이 다르므로 측정해 <code>finger_calib.json</code>에 저장합니다. 링크 치수와 무관해서 기구가 정해지기 전에도 쓸 수 있습니다.</li>
+  <li><b>모드 5 (Current-based Position):</b> ① 멀티턴이라 0/4095 경계를 넘어도 됩니다(모드 3은 한 바퀴 안에서만 동작). ② Goal Current(기본 300 ≈ 0.8 A)까지만 힘을 써서, 걸려도 과부하 대신 그 힘으로 버팁니다. 물체를 쥐는 동작에 필요합니다.</li>
+  <li><b>0점 재정렬:</b> 전원·모드가 바뀌면 멀티턴 회전수가 리셋되므로, 시작할 때 현재 위치 ±180° 안에서 저장된 0점을 다시 찾습니다.</li>
+</ul>
+<h3>실행</h3>
+<pre>python3 finger_calibrate.py          # 조립 후: 손으로 편 자세 → Enter → 관절 하나씩 굽혀 방향 측정
+python3 finger_calibrate.py --here   # 조립 전 임시: 지금 위치 = 0, 방향 모두 +
+python3 finger_joint.py              # 실제 모터 + 그래프 창 (--sim: 모터 없이, --no-view: 창 없이)
+&gt; 30 45 30 45    &gt; L 30 45    &gt; R 10 20    &gt; 0 (편 자세)    &gt; v 50    &gt; c 300 (힘 제한)    &gt; p    &gt; q</pre>
+<ul>
+  <li>소프트 관절 한계 <code>JOINT_LIMITS</code>: θ₁ −45~90°, θ₂ 0~150°. 넘으면 경고 후 한계값으로 자릅니다.</li>
+  <li>여러 줄을 붙여넣으면 앞 이동이 도착한 뒤(최대 10초) 다음 줄을 실행합니다.</li>
+</ul>
+<div class="note"><b>ID1이 30° 대신 약 145° 회전:</b> ID1에만 Homing Offset −2100이 있어서, 모드 3에서 읽은 위치(280)와 모드 5에서 읽은 위치(−1820)의 차이가 한 바퀴(4096)의 배수가 아니었습니다. 0점은 모드 3에서 저장하고 제어는 모드 5에서 해서 어긋났습니다. 캘리브레이션과 <code>--live</code>도 <b>제어와 같은 모드 5에서 읽도록</b> 고쳤고, 이후 4개 모두 명령한 만큼만 돌았습니다. 모터만 있어서 부딪힌 곳은 없었습니다.</div>
+<div class="figs">
+  <img src="notion/images/sim_zero.png">
+  <img src="notion/images/sim_bent.png">
+</div>
+<p class="cap">관절각 (0, 0, 0, 0)과 (30, 60, 20, 90). 색칠 = 목표, 검은 점선 = 실제 모터 각도, 진회색 = XM430 (몸체 고정, 혼이 링크 구동). 링크 치수는 임시값. 오른쪽처럼 손가락이 겹쳐도 경고는 아직 없습니다.</p>
+
+<h2>6. 플래너 경로 재생</h2>
+<h3>경로 저장 (workspaceV3.html)</h3>
+<p>브라우저에서 열고 치수·물체·관절 한계·동작 방식을 넣은 뒤 <b>경로 계산 → 경로 저장 (JSON)</b>. <code>~/Downloads/finger_traj_&lt;모드&gt;.json</code>으로 받습니다.</p>
+<pre>{ "mode": "tip", "params": { "d": 110, "l1": 112, "l2": 60, "b": 30, "R": 22.5, "th1min": -45, ... },
+  "stop": null,
+  "frames": [ { "th": [6.677, 15.591, -0.301, 17.938], "obj": [x, y, 회전°], "phase": 0, "slip": [0, 0] }, ... ] }</pre>
+<p><code>th</code> = [왼손 θ₁, 왼손 θ₂, 오른손 θ₁, 오른손 θ₂] = ID1~4 그대로입니다.</p>
+<h3>실행 (finger_roll.py)</h3>
+<pre>python3 finger_roll.py 경로.json --sim               # 애니메이션만 (모터 X)
+python3 finger_roll.py 경로.json --fake              # 실제 재생 순서를 가상 모터로
+python3 finger_roll.py --live                        # 토크 OFF, 손으로 움직인 자세 표시
+python3 finger_roll.py 경로.json --duration 40       # 실제 모터 (옵션 --open 15, --vel 30)</pre>
+<ol>
+  <li>토크 ON → 준비 자세(첫 프레임에서 θ₁을 15° 벌림)로 이동</li>
+  <li>물체를 화면의 회색 원 위치에 놓음 → 첫 프레임 자세로 파지</li>
+  <li>굴리기: 20 Hz로 프레임을 시간 보간해 Sync Write, 매 주기 각도·전류 Sync Read</li>
+  <li>손가락을 벌려 물체를 놓고 토크 OFF, 원래 모드로 복구. 기록은 <code>data/finger_roll_*.csv</code></li>
+</ol>
+<p>각 단계는 그래프 창 Space/Enter 또는 터미널 Enter로 진행합니다. 안전 장치: 관절 한계를 넘는 프레임 자르기, 계획 관절속도 90°/s 초과 경고, 스트리밍 중 Profile Velocity를 계획 속도의 2배로 제한, <code>Ctrl+C</code>·창 닫기 시 즉시 토크 OFF.</p>
+<div class="figs">
+  <img src="notion/images/roll_0.png">
+  <img src="notion/images/roll_130.png">
+  <img src="notion/images/roll_260.png">
+</div>
+<p class="cap">예제 경로 (tip 모드, 플래너 추천값) 시작 · 중간 · 끝. 오른손이 손끝을 넘어 손등까지 굴립니다(θ₂ 최대 약 174°).</p>
+
+<h2>7. 검증 결과</h2>
+<table>
+  <tr><th style="width:40%">시험</th><th>결과</th></tr>
+  <tr><td>플래너 경로 생성 (Node.js로 HTML core 실행)</td><td>261프레임, 중단 없음. 저장 버튼과 같은 형식</td></tr>
+  <tr><td>시뮬레이션 화면 (PNG 렌더링)</td><td>HTML과 같은 형상(손가락, 센서 A/B, 물체)</td></tr>
+  <tr><td>재생 흐름 (가상 모터)</td><td>준비 → 파지 → 굴리기 → 놓기 → 모드 복구 → CSV 저장 정상</td></tr>
+  <tr><td>관절각 제어 (실제 모터)</td><td>30° → 60°/90° → 0° 왕복, 오차 0.4° 이내</td></tr>
+  <tr><td>플래너 경로 재생 (실제 모터, 30초)</td><td>456개 기록. 최대 오차 ID1 0.9°, ID2 1.7°, ID3 0.8°, ID4 1.7°. 종료 후 모드 3, 토크 OFF, 에러 없음</td></tr>
+  <tr><td>손가락 조립 상태에서 동작</td><td class="todo">미시험 (실물 없음)</td></tr>
+</table>
+<img class="wide" src="notion/images/real_tracking.png">
+<p class="cap">실제 모터 4개 재생 결과 (2026-11-12, <code>data/finger_roll_20261112_192636.csv</code>). 실선 = 계획, 점선 = 실제.</p>
+
+<h2>8. XM430 형상 표시</h2>
+<ul>
+  <li><b>입력:</b> <code>XM430_motor/XM430_motor.stl</code>. 원점 = 혼 회전축, +Z = 혼 방향. 운동 평면에서 28.5 × 46.5 mm, 축에서 위 11.25 / 아래 35.25 mm. 이 수치가 플래너의 b 30, mtop 11.25, hbot 35.25와 같습니다.</li>
+  <li><b>방법:</b> 삼각형 87,790개를 Z 방향으로 투영 → 0.1 mm 격자에 칠함(PIL) → 외곽선 추출(contourpy) → 0.3 mm 간격 426점. 혼 반지름 9.75 mm, 허브 4 mm. 처음 한 번만 계산하고 캐시합니다.</li>
+  <li><b>배치 (<code>finger_roll.py</code>의 <code>MOTOR_MOUNT</code>):</b> 기본 <code>'parent'</code>는 몸체 고정 + 혼이 링크를 돌림(θ₁ 모터는 센서 위, θ₂ 모터는 링크1 끝). <code>'link'</code>는 몸체가 링크와 함께 회전(HTML 플래너의 가정). θ₁ 몸체가 축 아래 35 mm까지 오므로 센서 그림을 약 13 mm 내렸습니다. 그림만 바뀌고 제어와는 무관합니다.</li>
+</ul>
+
+<h2>9. 겪은 문제와 해결</h2>
+<table>
+  <tr><th style="width:30%">문제</th><th style="width:35%">원인</th><th>해결</th></tr>
+  <tr><td>4개 연결 시 <code>Incorrect status packet</code></td><td>ID 1, 2 중복</td><td>하나씩 연결해 ID 1~4로 변경</td></tr>
+  <tr><td>스캔 결과 "모터 없음"</td><td><code>broadcastPing</code>이 응답 4개를 못 받음</td><td>ID별 <code>ping</code>으로 변경</td></tr>
+  <tr><td>모터별 속도가 다르게 안 먹음</td><td>Drive Mode 4 (시간기반 프로파일)</td><td>Drive Mode 0으로 변경, 시작 시 자동 설정</td></tr>
+  <tr><td>대화형 입력 <code>90,90,90,90</code> 인식 안 됨</td><td>띄어쓰기만 받음</td><td>쉼표·대괄호·숫자 하나 허용</td></tr>
+  <tr><td>같은 스크립트 2개 실행</td><td>VS Code Run 버튼 + 터미널</td><td>한 곳에서만 실행, <code>q</code>로 종료</td></tr>
+  <tr><td>ID4 Hardware error (과부하)</td><td>이동 중 기구에 걸림</td><td>원인 제거 후 재부팅, 시작 시 에러 확인·재부팅 질문</td></tr>
+  <tr><td>ID1이 30° 대신 약 145° 회전</td><td>Homing Offset −2100 때문에 모드 3과 5의 위치값이 다름</td><td>캘리브레이션도 모드 5에서 읽기</td></tr>
+  <tr><td>붙여넣은 여러 줄이 늦게 처리됨</td><td><code>readline</code> 버퍼와 <code>select</code> 불일치</td><td><code>os.read</code>로 직접 읽고, 앞 이동 도착 후 다음 줄 실행</td></tr>
+  <tr><td>그래프 한글 깨짐</td><td>pip matplotlib가 시스템 CJK 폰트를 못 찾음</td><td>Noto Sans CJK 파일을 직접 등록, 고정폭 글꼴에도 대체 지정</td></tr>
+  <tr><td>파이프 실행 시 출력 없음</td><td>출력 버퍼 + 마지막 창 대기</td><td>터미널에서 직접 실행하면 문제 없음. 결과는 CSV로 확인</td></tr>
+</table>
+
+<h2>10. 주요 코드 (발췌)</h2>
+<h3>각도 ↔ 틱, 0점 재정렬 (finger_hw.py)</h3>
+<pre>def anchor(self):
+    ticks = self.read_ticks()
+    for i in IDS:
+        self.zero_eff[i] = ticks[i] - wrap_tick(ticks[i] - self.calib['zero'][i])
+
+def angles_to_ticks(self, angles):
+    return {i: int(round(self.zero_eff[i] + self.calib['sign'][i] * a * TICK_PER_DEG))
+            for i, a in zip(IDS, angles)}</pre>
+<h3>제어 모드 설정 (finger_hw.py)</h3>
+<pre>self.torque(False)
+for i in IDS:
+    self.orig_mode[i] = self.r1(i, ADDR_OPERATING_MODE, 'mode 읽기')     # 종료 시 복구용
+    self.w1(i, ADDR_OPERATING_MODE, MODE_CURRENT_BASED_POSITION, 'mode 쓰기')  # 5
+    self.w1(i, ADDR_DRIVE_MODE, 0, 'drive mode')                            # 속도기반
+    self.w2(i, ADDR_GOAL_CURRENT, min(goal_current[i], current_limit), 'goal current')</pre>
+<h3>경로 스트리밍 (finger_roll.py)</h3>
+<pre>t0 = time.time()
+while True:
+    t = time.time() - t0
+    s = min(t / args.duration, 1.0)
+    p, o = interp(th, s), interp(obj, s)      # 프레임 사이 선형 보간
+    hw.send_angles(p)                         # Sync Write 4개
+    a, cur = hw.read_angles()                 # Sync Read 각도·전류
+    log_rows.append([t] + list(p) + a + cur)  # (간략화: 실제 코드는 반올림해서 저장)
+    v.update(plan=p, obj=o, real=a, ...)
+    if s &gt;= 1: break
+    time.sleep(max(0.0, 1 / CONTROL_HZ - (time.time() - t0 - t)))   # 20 Hz</pre>
+<p class="small">전체 코드는 각 파일과 <code>docs/notion/DYNAMIXEL_손가락제어_정리.md</code> 부록에 있습니다.</p>
+
+<h2>11. 다음 할 일</h2>
+<ol>
+  <li><b>치수 확정:</b> HTML에 d, l₁, l₂, b를 넣고 경로 재계산. <code>finger_joint.py</code>의 <code>JOINT_LIMITS</code>, <code>VIEW_GEOMETRY</code> 수정.</li>
+  <li><b>조립 후 캘리브레이션:</b> <code>python3 finger_calibrate.py</code>로 0점·방향 재측정 → <code>--live</code>로 화면과 실물 일치 확인.</li>
+  <li><b>플래너 구조 수정:</b> <code>workspaceV3.html</code>은 아직 모터 몸체가 링크와 함께 도는 가정으로 간섭을 계산합니다. 몸체 고정 + 혼 구동 구조로 고칩니다.</li>
+  <li><b>간섭 경고:</b> 시뮬레이션에 손가락끼리·베이스 간섭 표시 추가.</li>
+  <li><b>센서 연동:</b> 센서 A/B (AFT200) 힘 데이터와 모터 기록을 같은 시간축으로 저장.</li>
+  <li>힘 제한(<code>GOAL_CURRENT</code>)과 굴리기 속도(<code>--duration</code>)를 실물 물체로 조정.</li>
+</ol>
+
+<h2>참고 자료</h2>
+<p class="small">ROBOTIS e-Manual XM430-W210 / XM430-W350 Control Table · DYNAMIXEL SDK (Python, Protocol 2.0) · <code>AFT200_progress_2026-11-10.pdf</code> (센서 작업 기록) · <code>workspaceV3.html</code> 손가락 굴리기 플래너 · <code>XM430_motor/</code> (ROBOTIS STEP에서 변환한 모터 CAD)</p>
+
+</body>
+</html>

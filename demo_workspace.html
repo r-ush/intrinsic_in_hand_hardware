@@ -1,0 +1,1329 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>demo_workspace</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* Layout: drafting-table tool — parameter rail on the left, the hand drawn on a gridded sheet in the middle, readouts and traces underneath. */
+:root {
+  --paper: #f3f4f1; --sheet: #fbfbf8; --ink: #23272b; --muted: #61676d; --rule: #d7dad3; --grid: #e7e9e3;
+  --left: #2f6f8f; --left-fill: #cfe2ea; --right: #a8582a; --right-fill: #efd9c9; --obj: #4b5258; --obj-fill: #c9ced1;
+  --hw: #9aa09a; --hw-fill: #e2e4de; --ok: #2f7d4f; --warn: #b5711a; --bad: #b4382f; --accent: #2f6f8f;
+  --j1L: #1f5f99; --j2L: #2a9d8f; --j1R: #c2571a; --j2R: #8e5bb5; --skin: #f1dc9e; --skin-line: #b8902f;
+  --f-ui: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #191c1e; --sheet: #202427; --ink: #e4e6e2; --muted: #9aa1a6; --rule: #343a3e; --grid: #2a2f32;
+  --left: #7fb6d1; --left-fill: #2a4552; --right: #e09a6c; --right-fill: #553a2a; --obj: #c7ccd0; --obj-fill: #4a5257;
+  --hw: #6d746f; --hw-fill: #2c3134; --ok: #6cc28f; --warn: #e3a64e; --bad: #ec7a6f; --accent: #7fb6d1; --j1L: #79b4e8; --j2L: #5cc9b8; --j1R: #f0975c; --j2R: #c39be6; --skin: #5e512c; --skin-line: #d8b65c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #191c1e; --sheet: #202427; --ink: #e4e6e2; --muted: #9aa1a6; --rule: #343a3e; --grid: #2a2f32;
+  --left: #7fb6d1; --left-fill: #2a4552; --right: #e09a6c; --right-fill: #553a2a; --obj: #c7ccd0; --obj-fill: #4a5257;
+  --hw: #6d746f; --hw-fill: #2c3134; --ok: #6cc28f; --warn: #e3a64e; --bad: #ec7a6f; --accent: #7fb6d1; --j1L: #79b4e8; --j2L: #5cc9b8; --j1R: #f0975c; --j2R: #c39be6; --skin: #5e512c; --skin-line: #d8b65c; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 32px }
+.wrap { max-width: 1320px; margin: 0 auto; display: grid; gap: 16px }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px }
+h1 { font-size: 20px; font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance }
+.sub { color: var(--muted); font-size: 13px; margin: 0 }
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr) } }
+.rail { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; display: grid; gap: 14px }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 6px }
+legend { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 76px; align-items: center; gap: 8px }
+.row label { font-size: 13px; min-width: 0 }
+.row label small { color: var(--muted); font-size: 11px; display: block; line-height: 1.3 }
+input[type=number] { width: 76px; font-family: var(--f-num); font-size: 13px; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px;
+  background: var(--paper); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums }
+input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.chk { display: flex; gap: 8px; align-items: flex-start; font-size: 13px }
+.chk input { margin-top: 3px }
+button { font-family: var(--f-ui); font-size: 13px; font-weight: 500; border-radius: 4px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+  padding: 7px 12px; cursor: pointer }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--sheet) }
+button:disabled { opacity: .55; cursor: progress }
+.main { display: grid; gap: 12px; min-width: 0 }
+.stage { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 10px; display: grid; gap: 10px; min-width: 0 }
+.verdicts { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule); display: inline-flex; gap: 6px; align-items: center; white-space: nowrap }
+.chip b { font-weight: 600 }
+.chip.ok { border-color: var(--ok); color: var(--ok) } .chip.warn { border-color: var(--warn); color: var(--warn) } .chip.bad { border-color: var(--bad); color: var(--bad) }
+canvas { display: block; width: 100%; max-width: 100% }
+#scene { aspect-ratio: 1.15; background: var(--sheet) }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.bar input[type=range] { flex: 1 1 200px; min-width: 0; accent-color: var(--accent) }
+.bar select { font-family: var(--f-ui); font-size: 13px; padding: 5px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink) }
+.phase { font-size: 13px; font-weight: 600; min-width: 0 }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums }
+.panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
+.cgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 22px }
+@media (max-width: 1000px) { .cgrid { grid-template-columns: minmax(0, 1fr) } }
+.cgrid h2 { margin-top: 0 }
+@media (max-width: 860px) { .panels { grid-template-columns: minmax(0, 1fr) } }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 12px; min-width: 0 }
+.card h2 { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px }
+table { border-collapse: collapse; width: 100%; font-size: 13px }
+td, th { padding: 4px 6px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top }
+th { font-weight: 500; color: var(--muted); width: 34% }
+td.L { color: var(--left) } td.R { color: var(--right) }
+.chart { height: 250px }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin-top: 6px }
+.sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px }
+.sw.dash { background: none !important; height: 0; border-top: 3px dashed; border-radius: 0 }
+.velt { font: inherit; width: 4.2em; padding: 1px 4px; margin: 0 2px; background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px }
+.notes { color: var(--muted); font-size: 12.5px; max-width: 72ch; display: grid; gap: 4px }
+.notes p { margin: 0 }
+.hint { color: var(--muted); font-size: 12px; margin: 2px 0 0; line-height: 1.4 }
+.slider { display: grid; gap: 2px }
+.slider label { font-size: 13px; display: flex; justify-content: space-between; gap: 8px }
+.slider input { width: 100%; accent-color: var(--accent) }
+input:disabled { opacity: .55 }
+.progress { height: 3px; background: var(--grid); border-radius: 2px; overflow: hidden }
+.progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .1s }
+@media (prefers-reduced-motion: reduce) { .progress i { transition: none } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>손가락 플래너 v2 · 굴리기와 USB 꽂기</h1>
+    <p class="sub">조립된 STL(final_1)에서 뽑은 실제 손가락 외형으로 원통 굴리기 경로를 계산합니다. 미끄럼 없는 구름을 먼저 시도하고, 불가능한 구간만 미끄럼을 허용합니다. 접촉면을 말랑하게 두고 접촉력과 강성을 바꿔 볼 수 있습니다.</p>
+  </header>
+  <div class="layout">
+    <form class="rail" id="params" autocomplete="off">
+      <fieldset><legend>손가락 형상</legend>
+        <select id="geom" aria-label="손가락 형상">
+          <option value="full" selected>STL 실제 형상 · 긴 원통 (손가락 폭 전체에 걸침)</option>
+          <option value="short">STL 실제 형상 · 짧은 원통 (가운데 30 mm 이하)</option>
+          <option value="filled">STL + 관절 2 빈 구간 덮개 (설계 제안)</option>
+          <option value="simple">기존 단순 모델 (폭 b 뼈대 + 원호)</option>
+        </select>
+        <p class="hint" id="geomHint"></p>
+      </fieldset>
+      <fieldset><legend>말랑한 접촉</legend>
+        <label class="chk"><input type="checkbox" id="soft" checked><span>손가락 표면을 말랑하게 (선형 스프링)</span></label>
+        <div class="slider"><label for="Fc">접촉력 F <output id="FcOut" class="num"></output></label><input type="range" id="Fc" min="0.5" max="20" step="0.5" value="5"></div>
+        <div class="slider"><label for="kc">표면 강성 k <output id="kcOut" class="num"></output></label><input type="range" id="kc" min="1" max="50" step="1" value="10"></div>
+        <p class="hint" id="softOut"></p>
+        <label class="chk"><input type="checkbox" id="skinOn" checked><span>실리콘 덮개 (링크 2 몸통 + 링크 1 손바닥면, 브라켓 제외)</span></label>
+        <div class="row"><label for="skinT">실리콘 두께 [mm]</label><input type="number" id="skinT" value="2" step="0.5" min="0" max="6"></div>
+      </fieldset>
+      <fieldset><legend>기구</legend>
+        <div class="row"><label for="d">센서 중심 간격 d</label><input type="number" id="d" value="65" step="1"></div>
+        <div class="row"><label for="l1">l₁ <small>관절 1 → 관절 2</small></label><input type="number" id="l1" value="80" step="1"></div>
+        <div class="row"><label for="l2">l₂ <small>관절 2 → 손끝 끝</small></label><input type="number" id="l2" value="55" step="1"></div>
+        <div class="row"><label for="b">뼈대 폭 b</label><input type="number" id="b" value="30" step="1"></div>
+      </fieldset>
+      <fieldset><legend>물체 · 마찰</legend>
+        <div class="row"><label for="R">원통 반경 R</label><input type="number" id="R" value="15" step="0.5"></div>
+        <div class="row"><label for="mu">마찰계수 μ</label><input type="number" id="mu" value="0.5" step="0.05"></div>
+      </fieldset>
+      <fieldset><legend>관절 한계 [°]</legend>
+        <div class="row"><label for="th1min">θ₁ 최소 <small>바깥으로 벌림</small></label><input type="number" id="th1min" value="-120" step="5"></div>
+        <div class="row"><label for="th1max">θ₁ 최대</label><input type="number" id="th1max" value="105" step="5"></div>
+        <div class="row"><label for="th2min">θ₂ 최소</label><input type="number" id="th2min" value="0" step="5"></div>
+        <div class="row"><label for="th2max">θ₂ 최대</label><input type="number" id="th2max" value="120" step="5"></div>
+      </fieldset>
+      <fieldset><legend>동작 방식</legend>
+        <select id="mode" aria-label="동작 방식">
+          <option value="tip" selected>손끝 사이에서 시작 → 손등 깊숙이</option>
+          <option value="linear">한 번에 굴리기 (왼손이 위에서 걸고 시작)</option>
+          <option value="staged">손바닥에서 시작 → 손등 (2단계)</option>
+          <option value="usb">USB-A 꽂기 · 네모 손가락으로 쥐고 밀기</option>
+        </select>
+      </fieldset>
+      <fieldset class="m-linear"><legend>접촉 경로 [mm]</legend>
+        <div class="row"><label for="rStartL">오른손 시작 <small>링크 1 손바닥, 관절 1에서</small></label><input type="number" id="rStartL" value="60" step="1"></div>
+        <div class="row"><label for="lDors">왼손 시작 <small>링크 2 손등, 관절 2에서</small></label><input type="number" id="lDors" value="25" step="1"></div>
+        <div class="row"><label for="rDors">오른손 도착 <small>링크 2 손등, 관절 2에서</small></label><input type="number" id="rDors" value="25" step="1"></div>
+        <div class="row"><label for="lEndL">왼손 도착 <small>링크 1 손바닥, 관절 1에서</small></label><input type="number" id="lEndL" value="60" step="1"></div>
+      </fieldset>
+      <fieldset class="m-tip"><legend>접촉 경로 [mm]</legend>
+        <div class="row"><label for="rTip">오른손 시작 <small>링크 2 손바닥, 관절 2에서</small></label><input type="number" id="rTip" value="37" step="1"></div>
+        <div class="row"><label for="lTip">왼손 시작 <small>링크 2 손바닥, 관절 2에서</small></label><input type="number" id="lTip" value="42" step="1"></div>
+        <div class="row"><label for="rTipEnd">오른손 도착 <small>링크 2 손등, 관절 2에서 (작을수록 깊이)</small></label><input type="number" id="rTipEnd" value="5" step="1"></div>
+        <button type="button" id="tipPreset">실제 손 기준값 넣기 (d 120 · 112/81.5 · Ø30)</button>
+      </fieldset>
+      <fieldset class="m-usb" hidden><legend>USB 동작</legend>
+        <select id="uMethod" aria-label="넣는 방식">
+          <option value="pre">포트에 걸친 상태에서 세우고 똑바로 넣기 (손바닥 미끄럼 허용)</option>
+          <option value="sketch" selected>스케치대로: 45° 걸친 상태에서 쥔 채 손가락 펴기</option>
+          <option value="fourbar">손바닥 미끄럼 없이 쥔 채 (4절 링크 경로)</option>
+        </select>
+        <div class="slider"><label for="uAlpha0">시작 각도 <output id="uAlpha0Out" class="num"></output></label><input type="range" id="uAlpha0" min="-45" max="45" step="1" value="45"></div>
+        <p class="hint">+는 플러그 끝이 오른쪽으로, −는 왼쪽으로 기운 상태에서 시작합니다. 최대 45°.</p>
+        <div class="row u-pre"><label for="uPortY">포트 입구 깊이 <small>J1 축에서 아래로</small></label><input type="number" id="uPortY" value="160" step="1"></div>
+        <div class="row u-pre"><label for="uPortX">포트 가로 위치 <small>두 J1 축 가운데 = 0</small></label><input type="number" id="uPortX" value="0" step="1"></div>
+        <div class="row u-pre"><label for="uPress">세울 때 누르는 힘 [N]</label><input type="number" id="uPress" value="3" step="0.5"></div>
+        <div class="row"><label for="uFins">삽입력 [N] <small>실측값으로 바꾸세요</small></label><input type="number" id="uFins" value="20" step="1"></div>
+        <div class="row"><label for="uDepth">목표 삽입 깊이 [mm]</label><input type="number" id="uDepth" value="12" step="1"></div>
+        <div class="row"><label for="uSF">쥐는 힘 안전계수</label><input type="number" id="uSF" value="1.5" step="0.1"></div>
+      </fieldset>
+      <fieldset class="m-usb" hidden><legend>네모 손가락 [mm]</legend>
+        <div class="row"><label for="sqL">링크 2 길이 <small>관절 2 → 손가락 끝</small></label><input type="number" id="sqL" value="81.5" step="0.5"></div>
+        <div class="row"><label for="sqW">손가락 폭 <small>표피 제외</small></label><input type="number" id="sqW" value="31.5" step="0.5"></div>
+        <div class="row"><label for="sqSkin">표피 두께</label><input type="number" id="sqSkin" value="2" step="0.5"></div>
+        <div class="row u-fb"><label for="sqGripL">왼손 쥐는 위치 <small>관절 2 → 하우징 중심</small></label><input type="number" id="sqGripL" value="78" step="0.5"></div>
+        <div class="row u-fb"><label for="sqGripR">오른손 쥐는 위치</label><input type="number" id="sqGripR" value="78" step="0.5"></div>
+      </fieldset>
+      <fieldset class="m-usb" hidden><legend>플러그 · 포트 [mm]</legend>
+        <div class="row"><label for="uW">플러그 폭</label><input type="number" id="uW" value="12" step="0.5"></div>
+        <div class="row"><label for="uHous">하우징 길이 <small>손가락이 쥐는 부분</small></label><input type="number" id="uHous" value="7" step="0.5"></div>
+        <div class="row"><label for="uMetal">금속부 길이</label><input type="number" id="uMetal" value="12" step="0.5"></div>
+        <div class="row"><label for="uClr">포트 틈새 <small>한쪽, 입구 폭 = 플러그 폭 + 2×틈새</small></label><input type="number" id="uClr" value="0.25" step="0.05"></div>
+        <div class="row"><label for="uPostW">포트 기둥 폭</label><input type="number" id="uPostW" value="20" step="0.5"></div>
+        <p class="hint u-fbonly">이 방식에서는 포트가 기울기 0°일 때 플러그 끝이 닿는 자리에 자동으로 놓입니다.</p>
+        <p class="hint u-fb">스케치 방식에서는 포트가 시작 각도에서 플러그 앞 모서리가 걸린 자리에 자동으로 놓입니다.</p>
+        <p class="hint">마찰계수는 위의 μ를 씁니다.</p>
+      </fieldset>
+      <fieldset class="m-staged" hidden><legend>접촉 경로 [mm]</legend>
+        <div class="row"><label for="lStart">왼손 시작 <small>링크 2 손바닥, 관절 2에서</small></label><input type="number" id="lStart" value="20" step="1"></div>
+        <div class="row"><label for="rStart">오른손 시작 <small>링크 1 손바닥, 관절 1에서</small></label><input type="number" id="rStart" value="45" step="1"></div>
+        <div class="row"><label for="lEnd">왼손 도착 <small>링크 1 손바닥, 관절 1에서</small></label><input type="number" id="lEnd" value="45" step="1"></div>
+        <div class="row"><label for="rEnd">오른손 도착 <small>링크 2 손바닥, 관절 2에서</small></label><input type="number" id="rEnd" value="20" step="1"></div>
+        <label class="chk"><input type="checkbox" id="dorsal" checked><span>2단계: 오른손 손끝을 넘어 손등까지</span></label>
+        <div class="row"><label for="dorsalA">손등 목표 <small>링크 2 손등, 관절 2에서</small></label><input type="number" id="dorsalA" value="20" step="1"></div>
+        <label class="chk"><input type="checkbox" id="knee" checked><span>관절 2를 지날 때 그 손가락을 펴는 쪽을 선호</span></label>
+      </fieldset>
+      <button type="submit" class="primary" id="run">경로 계산</button>
+      <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    </form>
+
+    <div class="main">
+      <section class="stage" aria-label="애니메이션">
+        <div class="verdicts" id="verdicts"></div>
+        <canvas id="scene" width="900" height="783" role="img" aria-label="두 손가락과 원통의 단면"></canvas>
+        <div class="bar">
+          <button type="button" id="play">재생</button>
+          <input type="range" id="scrub" min="0" max="0" value="0" aria-label="프레임">
+          <select id="speed" aria-label="재생 속도"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+          <label class="phase" style="white-space:nowrap">전체 동작 시간 <input class="velt" id="velT" type="number" value="5" min="0.2" step="0.5"> s</label>
+          <button type="button" id="saveTraj" title="contact_sensing/traj_player.py로 실제 손에서 재생">경로 저장 (JSON)</button>
+          <span class="phase" id="phase">계산 중…</span>
+        </div>
+      </section>
+      <div class="panels">
+        <div class="card"><h2>현재 프레임</h2><table id="state"></table></div>
+        <div class="card cgrid"><div><h2 id="c1title">누적 미끄럼 [mm]</h2><canvas class="chart" id="cSlip" width="600" height="150"></canvas>
+          <div class="legend" id="c1legend"><span><i class="sw" style="background:var(--left)"></i>왼손 접촉</span><span><i class="sw" style="background:var(--right)"></i>오른손 접촉</span><span>세로 점선 = 단계 경계</span></div></div>
+          <div><h2>관절각 [°]</h2><canvas class="chart" id="cAng" width="600" height="150"></canvas>
+          <div class="legend"><span><i class="sw" style="background:var(--j1L)"></i>왼손 θ₁</span><span><i class="sw dash" style="border-color:var(--j2L)"></i>왼손 θ₂</span><span><i class="sw" style="background:var(--j1R)"></i>오른손 θ₁</span><span><i class="sw dash" style="border-color:var(--j2R)"></i>오른손 θ₂</span><span>그림의 호와 같은 색</span></div></div>
+          <div><h2>관절 속도 [°/s] <span id="velNote" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h2><canvas class="chart" id="cVel" width="600" height="150"></canvas>
+          <div class="legend"><span><i class="sw" style="background:var(--j1L)"></i>왼손 θ̇₁</span><span><i class="sw dash" style="border-color:var(--j2L)"></i>왼손 θ̇₂</span><span><i class="sw" style="background:var(--j1R)"></i>오른손 θ̇₁</span><span><i class="sw dash" style="border-color:var(--j2R)"></i>오른손 θ̇₂</span></div></div>
+          <div><h2>관절 토크 [N·m] <span id="tqNote" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h2><canvas class="chart" id="cTq" width="600" height="150"></canvas>
+          <div class="legend"><span><i class="sw" style="background:var(--j1L)"></i>왼손 τ₁</span><span><i class="sw dash" style="border-color:var(--j2L)"></i>왼손 τ₂</span><span><i class="sw" style="background:var(--j1R)"></i>오른손 τ₁</span><span><i class="sw dash" style="border-color:var(--j2R)"></i>오른손 τ₂</span><span>+ = 굽히는 방향</span></div></div>
+        </div>
+      </div>
+      <div class="notes">
+        <p><b>STL 형상.</b> final_1.stl의 왼손가락을 링크별로 나눠 손가락 폭 방향(x)으로 0.5 mm마다 자른 단면을 합쳤습니다. 원통이 걸치는 길이 안의 단면만 합치므로, "긴 원통"은 브래킷 팔 끝에 얹히고 "짧은 원통"은 가운데 빈 구간으로 더 깊이 들어갑니다. 오른손가락은 왼손가락의 거울상, 베이스(센서·브래킷)도 STL 단면입니다. 다각형 꼭짓점에서 접촉 법선이 끊기지 않도록 볼록한 모서리를 반경 1.5 mm로 둥글렸습니다. 관절 1을 감싸는 브래킷은 원래 겹치게 설계된 부분이라 링크 1 뿌리 쪽과 베이스의 간섭은 보지 않고, 대신 STL 간섭 계산으로 구한 관절 한계(θ₁ −120°~105°, θ₂ ±120°)를 씁니다.</p>
+        <p><b>실리콘 덮개.</b> 링크 2는 관절 2 브라켓을 뺀 손가락 몸통(관절 2에서 약 30 mm부터 손끝까지)의 손바닥면·손끝·손등을, 링크 1은 손바닥면(물체 쪽)만 두께 t(기본 2 mm)로 덮었다고 봅니다. 링크 2는 그 구간의 외곽선을 사방으로 t만큼 키우고, 링크 1은 손바닥면 바깥 윤곽을 따라 두께 t의 띠를 붙입니다(작은 홈은 덮개가 메운다고 봄). 그림에서 노란 부분이 실리콘입니다. 접촉 위치·간섭·토크는 모두 실리콘 겉면 기준으로 계산하고, 눌림 δ가 두께의 60%를 넘으면 경고합니다. USB 모드의 네모 링크 2는 따로 표피 두께 설정을 씁니다.</p>
+        <p><b>말랑한 접촉.</b> 양쪽 손가락 표면을 같은 선형 스프링으로 보고, 접촉력 F에서 표면이 δ = F/k만큼 눌린다고 둡니다. 물체 중심은 눌리지 않은 표면에서 R − δ 거리에 놓이고, 접촉 폭은 2a = 2√(2Rδ − δ²)입니다. 관절 토크는 각 손가락이 접촉점에서 상대 접촉점 쪽(두 접촉점을 잇는 선)으로 F만큼 민다고 보고 τ = Jᵀf로 구합니다. 중력과 관성은 넣지 않았습니다.</p>
+        <p><b>USB 꽂기 (네모 손가락).</b> 링크 1은 STL 그대로, 링크 2는 관절 2에서 끝까지 같은 길이의 네모 막대(폭 + 사방 표피)로 바꿨습니다. 두 손바닥이 하우징 옆면을 미끄럼 없이 평면으로 쥐면, 베이스–링크 1–(링크 2 + 플러그 + 링크 2)–링크 1이 4절 링크가 되어 자유도가 1만 남습니다. 그래서 플러그의 위치와 기울기는 따로 움직일 수 없고, 정해진 한 경로만 따라갑니다. 시작 각도에서 0°까지 그 경로로 맞추면 플러그 끝이 닿는 자리에 포트를 자동으로 놓고, 같은 경로로 더 밀면서 플러그가 입구 폭(플러그 폭 + 2×틈새) 안에 머무는지 검사합니다. 손바닥은 표피가 δ = N/k만큼 눌리고(표피 두께까지), 미는 힘은 두 손바닥의 전단력으로 반씩 나눕니다.</p>
+        <p><b>모델.</b> 운동 평면 안의 준정적 해석이고 중력은 넣지 않았습니다. 물체는 두 접촉점 사이를 미는 힘으로만 잡히므로, 두 접촉점을 잇는 선이 양쪽 마찰 원뿔(±atan μ) 안에 있어야 합니다. 손가락 외형은 폭 b의 뼈대에 관절 2와 손끝을 반경 b/2 원호로 이은 형상입니다. 링크 1의 손바닥면 중 등판 너머 구간은 ㄷ자 팔 모서리로 봅니다(원통 길이가 팔 간격보다 길다고 가정).</p>
+        <p><b>미끄럼.</b> 매 프레임 접촉점에 있던 물체 쪽 점과 손가락 쪽 점이 접선 방향으로 얼마나 벌어졌는지로 계산합니다. 손바닥이 오목하게 꺾인 관절 2를 지날 때는 접촉점이 반대쪽 면으로 옮겨 가며, 이는 미끄럼이 아니라 접촉 전환입니다.</p>
+        <p><b>구름 예산.</b> 두 접촉이 모두 미끄럼 없이 구르면, 물체 둘레 위 두 접촉점의 간격 변화가 R·dΔ = du<sub>R</sub> + du<sub>L</sub> 로 묶입니다(u는 각 손가락에서 손끝 방향 거리). 간격은 마찰 원뿔 때문에 최대 2·atan μ만 줄일 수 있으므로, 오른손이 손등까지 가는 거리를 왼손이 손끝에서 손바닥 아래쪽으로 내려가는 거리로 거의 그대로 갚아야 합니다. 이 여유보다 길면 미끄럼이나 다시 쥐기가 필요합니다.</p>
+        <p><b>계산.</b> 프레임마다 오른손 접촉 위치를 목표대로 옮기면서 접촉 유지, 미끄럼 0, 관절 한계, 마찰 원뿔, 간섭을 가중 최소제곱으로 풉니다(Levenberg–Marquardt). 미끄럼 0으로 풀리지 않는 프레임은 한쪽 또는 양쪽의 미끄럼을 허용해 다시 풀고, 그 프레임의 접촉점을 주황색으로 표시합니다.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="core-src" type="text/plain">// Frame: joint-1 axes at (+-d/2, 0), fingers point +y when straight, positive angles flex toward the other finger.
+const D2R = Math.PI / 180;
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+const len = a => Math.hypot(a[0], a[1]);
+const rot = (v, t) => { const c = Math.cos(t), s = Math.sin(t); return [c * v[0] - s * v[1], s * v[0] + c * v[1]]; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// Outlines extracted from the assembled STL (final_1.stl), in each link's body frame [mm]:
+// x along the link from its joint (link 1: J1->J2, link 2: J2->tip-arc centre), y toward the palm.
+// Each set is the union of STL cross-sections over the length of finger the cylinder spans (projection).
+const GEOM = {"full":{"link1":[[[-8.631,-12.752],[32.626,-12.751],[33.887,-11.521],[34.355,-11.276],[34.874,-11.177],[35.226,-11.198],[35.568,-11.286],[35.885,-11.44],[36.145,-11.632],[36.384,-11.892],[36.568,-12.193],[36.732,-12.751],[75.263,-12.751],[75.427,-12.192],[75.611,-11.891],[75.85,-11.632],[76.135,-11.424],[76.427,-11.286],[76.769,-11.197],[77.121,-11.177],[77.64,-11.276],[78.108,-11.521],[79.369,-12.751],[120.626,-12.75],[121.748,-11.629],[121.747,11.628],[120.626,12.75],[79.369,12.749],[78.267,11.65],[77.985,11.437],[77.499,11.231],[76.974,11.175],[76.427,11.284],[76.109,11.437],[75.828,11.65],[75.611,11.89],[75.427,12.191],[75.262,12.749],[36.732,12.749],[36.568,12.19],[36.384,11.889],[36.145,11.63],[35.885,11.437],[35.567,11.283],[35.226,11.195],[34.874,11.175],[34.355,11.273],[33.887,11.519],[32.626,12.749],[-8.631,12.748],[-9.753,11.627],[-9.752,-11.631]]],"link2":[[[-1.0,6.162],[-0.959,5.9],[-0.89,5.766],[-0.65,5.591],[1.035,5.442],[1.428,5.352],[2.481,4.959],[3.523,4.283],[4.283,3.523],[4.96,2.482],[5.388,1.316],[5.546,0.084],[5.426,-1.152],[5.034,-2.331],[4.389,-3.392],[3.55,-4.262],[2.483,-4.961],[1.43,-5.354],[1.037,-5.444],[-0.647,-5.594],[-0.888,-5.769],[-0.956,-5.903],[-0.999,-6.174],[-0.998,-7.877],[-0.958,-8.133],[-0.796,-8.366],[-0.42,-8.491],[0.01,-8.501],[23.063,-8.521],[23.411,-8.613],[23.709,-8.757],[23.997,-8.973],[24.236,-9.243],[24.417,-9.555],[24.533,-9.896],[24.566,-10.496],[26.384,-10.496],[26.5,-10.477],[26.764,-10.279],[27.082,-10.126],[27.629,-10.017],[27.981,-10.037],[28.322,-10.126],[28.64,-10.279],[28.9,-10.472],[29.254,-10.902],[29.392,-11.195],[29.481,-11.536],[29.503,-14.245],[65.707,-14.238],[67.693,-14.101],[69.597,-13.705],[71.429,-13.054],[73.155,-12.159],[74.743,-11.037],[76.164,-9.71],[77.391,-8.201],[78.401,-6.54],[79.175,-4.756],[79.699,-2.884],[79.964,-0.957],[79.963,0.987],[79.698,2.913],[79.173,4.786],[78.398,6.569],[77.387,8.23],[76.16,9.738],[74.739,11.065],[73.15,12.186],[71.423,13.08],[69.591,13.731],[67.687,14.126],[65.692,14.262],[29.497,14.254],[29.476,11.545],[29.387,11.204],[29.249,10.911],[28.896,10.481],[28.636,10.288],[28.318,10.134],[27.977,10.046],[27.625,10.026],[27.078,10.134],[26.76,10.287],[26.495,10.485],[26.38,10.504],[24.562,10.504],[24.529,9.902],[24.414,9.561],[24.233,9.249],[23.994,8.979],[23.731,8.779],[23.408,8.619],[23.06,8.526],[-0.18,8.497],[-0.674,8.434],[-0.899,8.257],[-1.001,7.867]]],"baseL":[[[-102.1,-79.5],[12.0,-79.5],[12.0,-59.5],[-21.29,-59.48],[-20.91,-40.5],[-21.9,-39.5],[-41.07,-39.39],[-41.49,-38.02],[-41.1,-28.0],[-43.59,-27.79],[-43.6,-18.5],[-44.1,-18.0],[-50.0,-17.76],[-50.02,0.62],[-51.43,2.41],[-55.13,2.11],[-56.84,-2.53],[-58.24,-3.65],[-60.0,-4.05],[-61.76,-3.65],[-63.17,-2.53],[-64.88,2.11],[-67.99,2.5],[-69.56,1.73],[-70.0,0.21],[-70.01,-17.76],[-76.1,-18.0],[-76.6,-18.5],[-76.61,-27.79],[-79.1,-28.0],[-78.71,-38.02],[-79.13,-39.34],[-98.3,-39.5],[-99.3,-40.51],[-99.3,-58.5],[-98.73,-59.26],[-102.1,-59.5]]],"round":1.5},"filled":{"link1":[[[-8.631,-12.752],[32.626,-12.751],[33.887,-11.521],[34.355,-11.276],[34.874,-11.177],[35.226,-11.198],[35.568,-11.286],[35.885,-11.44],[36.145,-11.632],[36.384,-11.892],[36.568,-12.193],[36.732,-12.751],[75.263,-12.751],[75.427,-12.192],[75.611,-11.891],[75.85,-11.632],[76.135,-11.424],[76.427,-11.286],[76.769,-11.197],[77.121,-11.177],[77.64,-11.276],[78.108,-11.521],[79.369,-12.751],[105.308,-12.753],[105.881,-12.874],[106.872,-13.295],[107.864,-13.637],[109.565,-14.04],[110.604,-14.181],[111.476,-14.24],[112.525,-14.24],[113.398,-14.181],[114.609,-14.009],[115.801,-13.734],[116.801,-13.417],[118.119,-12.874],[118.465,-12.777],[120.626,-12.75],[121.748,-11.629],[121.769,-10.874],[121.853,-10.54],[121.985,-10.253],[123.234,-8.766],[124.132,-7.475],[124.882,-6.092],[125.475,-4.635],[125.904,-3.121],[126.163,-1.57],[126.249,-0.174],[126.181,1.398],[126.009,2.609],[125.734,3.801],[125.295,5.129],[124.806,6.251],[124.311,7.176],[123.65,8.206],[123.015,9.041],[122.184,9.972],[121.985,10.254],[121.843,10.568],[121.768,10.875],[121.747,11.628],[120.626,12.75],[118.466,12.777],[118.121,12.873],[116.8,13.417],[115.8,13.734],[114.435,14.04],[113.222,14.197],[112.174,14.249],[111.3,14.233],[110.255,14.143],[109.391,14.009],[107.863,13.636],[106.871,13.295],[105.879,12.873],[105.306,12.752],[79.369,12.749],[78.108,11.519],[77.64,11.274],[77.121,11.175],[76.798,11.191],[76.455,11.274],[76.135,11.422],[75.85,11.63],[75.611,11.89],[75.427,12.191],[75.262,12.749],[36.732,12.749],[36.568,12.19],[36.384,11.889],[36.167,11.649],[35.703,11.34],[35.37,11.224],[35.021,11.175],[34.496,11.231],[34.009,11.437],[33.728,11.649],[32.626,12.749],[-8.631,12.748],[-9.753,11.627],[-9.752,-11.631]]],"link2":[[[-1.001,7.867],[-1.0,6.162],[-0.959,5.9],[-0.601,5.222],[-0.5,4.629],[-0.502,-4.709],[-0.61,-5.255],[-0.956,-5.903],[-0.999,-6.174],[-0.998,-7.424],[-0.958,-8.133],[-0.602,-8.797],[-0.503,-9.295],[-0.494,-14.25],[65.707,-14.238],[67.693,-14.101],[69.597,-13.705],[71.429,-13.054],[73.155,-12.159],[74.743,-11.037],[76.164,-9.71],[77.391,-8.201],[78.401,-6.54],[79.175,-4.756],[79.699,-2.884],[79.964,-0.957],[79.963,0.987],[79.698,2.913],[79.173,4.786],[78.398,6.569],[77.387,8.23],[76.16,9.738],[74.739,11.065],[73.15,12.186],[71.423,13.08],[69.591,13.731],[67.687,14.126],[65.692,14.262],[-0.5,14.243],[-0.503,9.295],[-0.602,8.798],[-0.962,8.126]]],"baseL":[[[-102.1,-79.5],[12.0,-79.5],[12.0,-59.5],[-21.29,-59.48],[-20.91,-40.5],[-21.9,-39.5],[-41.07,-39.39],[-41.49,-38.02],[-41.1,-28.0],[-43.59,-27.79],[-43.6,-18.5],[-44.1,-18.0],[-50.0,-17.76],[-50.02,0.62],[-51.43,2.41],[-55.13,2.11],[-56.84,-2.53],[-58.24,-3.65],[-60.0,-4.05],[-61.76,-3.65],[-63.17,-2.53],[-64.88,2.11],[-67.99,2.5],[-69.56,1.73],[-70.0,0.21],[-70.01,-17.76],[-76.1,-18.0],[-76.6,-18.5],[-76.61,-27.79],[-79.1,-28.0],[-78.71,-38.02],[-79.13,-39.34],[-98.3,-39.5],[-99.3,-40.51],[-99.3,-58.5],[-98.73,-59.26],[-102.1,-59.5]]],"round":1.5},"short":{"link1":[[[-8.631,-12.752],[32.626,-12.751],[33.887,-11.521],[34.355,-11.276],[34.874,-11.177],[35.226,-11.198],[35.568,-11.286],[35.885,-11.44],[36.145,-11.632],[36.384,-11.892],[36.568,-12.193],[36.732,-12.751],[75.263,-12.751],[75.427,-12.192],[75.611,-11.891],[75.828,-11.652],[76.291,-11.342],[76.625,-11.226],[76.974,-11.177],[77.499,-11.233],[77.985,-11.439],[78.267,-11.652],[79.369,-12.751],[120.629,-12.748],[121.748,-11.629],[121.747,11.628],[120.626,12.75],[79.369,12.749],[78.267,11.65],[77.985,11.437],[77.499,11.231],[76.974,11.175],[76.624,11.224],[76.291,11.34],[75.828,11.65],[75.593,11.913],[75.427,12.191],[75.262,12.749],[36.732,12.749],[36.568,12.19],[36.402,11.913],[36.167,11.649],[35.885,11.437],[35.567,11.283],[35.021,11.175],[34.496,11.231],[34.009,11.437],[33.728,11.649],[32.626,12.749],[-8.631,12.748],[-9.753,11.627],[-9.752,-11.631]]],"link2":[[[28.002,-10.041],[28.485,-10.195],[28.9,-10.472],[29.238,-10.877],[29.402,-11.222],[29.501,-11.741],[29.503,-14.245],[65.707,-14.238],[67.693,-14.101],[69.597,-13.705],[71.429,-13.054],[73.155,-12.159],[74.743,-11.037],[76.164,-9.71],[77.391,-8.201],[78.401,-6.54],[79.177,-4.75],[79.7,-2.879],[79.964,-0.957],[79.963,0.987],[79.698,2.913],[79.173,4.786],[78.398,6.569],[77.387,8.23],[76.16,9.738],[74.739,11.065],[73.15,12.186],[71.423,13.08],[69.591,13.731],[67.687,14.126],[65.691,14.262],[29.497,14.249],[29.496,11.75],[29.397,11.232],[29.152,10.764],[28.896,10.481],[28.481,10.203],[27.998,10.05]]],"baseL":[[[-102.1,-79.5],[12.0,-79.5],[12.0,-59.5],[-21.34,-59.45],[-20.9,-58.5],[-20.9,-40.5],[-21.9,-39.5],[-41.01,-39.45],[-41.49,-38.02],[-41.1,-28.0],[-48.35,-27.95],[-48.0,-23.0],[-49.5,-23.0],[-49.74,-26.5],[-70.2,-26.5],[-70.5,-23.0],[-72.0,-23.0],[-71.65,-27.95],[-79.1,-28.0],[-78.71,-38.02],[-79.22,-39.45],[-98.3,-39.5],[-99.3,-40.51],[-99.3,-58.5],[-98.73,-59.26],[-102.1,-59.5]]],"round":1.5}};
+function polyBox(pts) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return [x0, y0, x1, y1]; }
+function sdPoly(q, pts) {
+  // signed distance from q to a closed polygon (negative inside), closest boundary point and outward normal
+  let best = 1e18, cp = null, inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[j], b = pts[i], ab = sub(b, a), t = clamp(dot(sub(q, a), ab) / (dot(ab, ab) || 1e-12), 0, 1), c = add(a, mul(ab, t));
+    const dd = (q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2;
+    if (dd < best) { best = dd; cp = c; }
+    if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < a[0] + (q[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) inside = !inside;
+  }
+  const dist = Math.sqrt(best) || 1e-9; let nrm = mul(sub(q, cp), 1 / dist); if (inside) nrm = mul(nrm, -1);
+  return { d: inside ? -dist : dist, cp, nrm };
+}
+function boxDist(q, B) { const dx = Math.max(B[0] - q[0], 0, q[0] - B[2]), dy = Math.max(B[1] - q[1], 0, q[1] - B[3]); return Math.hypot(dx, dy); }
+const GEOM_CACHE = {};
+function palmBand(polys, rnd, t) {
+  let x0 = Infinity, x1 = -Infinity; for (const pts of polys) for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); }
+  const xs = [], ys = [];
+  for (let x = Math.ceil(x0 + 0.5); x <= x1 - 0.5; x += 1) { let y = -Infinity;
+    for (const pts of polys) for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[j], b = pts[i];
+      if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) y = Math.max(y, a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0])); }
+    if (y > 0) { xs.push(x); ys.push(y + rnd); } }
+  if (xs.length < 2) return [];
+  const env = ys.map((_, i) => { let m = -Infinity; for (let k = Math.max(0, i - 3); k <= Math.min(ys.length - 1, i + 3); k++) m = Math.max(m, ys[k]); return m; });
+  return [[...xs.map((x, i) => [x, env[i] + t]), ...xs.map((x, i) => [x, env[i] - 1.2]).reverse()]];
+}
+function geomSet(P) {
+  const sk = P.skin || 0, key = P.geom + "|" + sk;
+  if (!GEOM_CACHE[key]) {
+    const g = GEOM[P.geom], rnd = g.round || 0, mk = (pts, r = 0) => { const b = polyBox(pts); return { pts, round: r, box: [b[0] - r, b[1] - r, b[2] + r, b[3] + r] }; };
+    const base = [];
+    for (const pts of g.baseL) { base.push(mk(pts)); base.push(mk(pts.map(([x, y]) => [-x, y]).reverse())); }
+    // link 2: silicone only on the finger body past the joint-2 bracket (body starts ~30 mm from joint 2), not on the bracket itself
+    const clipX = (pts, xc) => { const out = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], ia = a[0] >= xc, ib = b[0] >= xc;
+        if (ia) out.push(a); if (ia !== ib) { const t = (xc - a[0]) / (b[0] - a[0]); out.push([xc, a[1] + t * (b[1] - a[1])]); } } return out; };
+    const link1 = g.link1.map(p => mk(p, rnd)), link2 = g.link2.map(p => mk(p, rnd));
+    if (sk > 0) for (const p of g.link2) { const c = clipX(p, 30 + sk); if (c.length >= 3) link2.push({ ...mk(c, rnd + sk), strip: true }); }
+    if (sk > 0) for (const pts of palmBand(g.link1, rnd, sk)) link1.push({ ...mk(pts, 0), strip: true });
+    GEOM_CACHE[key] = { link1, link2, base };
+  }
+  return GEOM_CACHE[key];
+}
+
+function finger(P, side, t1, t2) {
+  const s = side === 0 ? 1 : -1, T1 = t1 * D2R, T2 = (t1 + t2) * D2R, h = P.b / 2;
+  const e1 = [s * Math.sin(T1), Math.cos(T1)], e2 = [s * Math.sin(T2), Math.cos(T2)];
+  const n1 = [s * Math.cos(T1), -Math.sin(T1)], n2 = [s * Math.cos(T2), -Math.sin(T2)];
+  const a1 = [side === 0 ? -P.d / 2 : P.d / 2, 0], a2 = add(a1, mul(e1, P.l1)), tc = add(a2, mul(e2, P.l2 - h));
+  const g = { side, s, a1, a2, e1, e2, n1, n2, tc, h, t2: t2 * D2R };
+  g.shapes = [
+    { k: "rect", link: 1, o: a1, e: e1, n: n1, a0: -P.mtop, a1: P.l1, h },
+    { k: "circ", link: 1, c: a2, r: h, id: "K" },
+    { k: "rect", link: 2, o: a2, e: e2, n: n2, a0: 0, a1: P.l2 - h, h },
+    { k: "circ", link: 2, c: tc, r: h, id: "T" }];
+  if (P.geom !== "simple") { const G = geomSet(P); g.polys = [...G.link1.map(o => ({ ...o, link: 1 })), ...G.link2.map(o => ({ ...o, link: 2 }))]; }
+  return g;
+}
+function sdShape(p, S) {
+  if (S.k === "circ") {
+    const v = sub(p, S.c), L = len(v) || 1e-9, nn = mul(v, 1 / L);
+    return { d: L - S.r, cp: add(S.c, mul(nn, S.r)), nrm: nn };
+  }
+  const v = sub(p, S.o), x = dot(v, S.e), y = dot(v, S.n), ac = (S.a0 + S.a1) / 2, L = (S.a1 - S.a0) / 2;
+  const qx = Math.abs(x - ac) - L, qy = Math.abs(y) - S.h;
+  if (qx > 0 || qy > 0) {
+    const cx = clamp(x, S.a0, S.a1), cy = clamp(y, -S.h, S.h), cp = add(S.o, add(mul(S.e, cx), mul(S.n, cy)));
+    const w = sub(p, cp), d = len(w) || 1e-9;
+    return { d, cp, nrm: mul(w, 1 / d) };
+  }
+  if (qx > qy) { const cx = x > ac ? S.a1 : S.a0; return { d: qx, cp: add(S.o, add(mul(S.e, cx), mul(S.n, y))), nrm: mul(S.e, x > ac ? 1 : -1) }; }
+  const cy = y > 0 ? S.h : -S.h;
+  return { d: qy, cp: add(S.o, add(mul(S.e, x), mul(S.n, cy))), nrm: mul(S.n, y > 0 ? 1 : -1) };
+}
+function sdFingerSTL(p, g, cutoff) {
+  let best = null;
+  for (const o of g.polys) {
+    const [org, e, n] = linkFrame(g, o.link), v = sub(p, org), q = [dot(v, e), dot(v, n)];
+    if (cutoff !== undefined) { const bd = boxDist(q, o.box); if (bd > cutoff) { if (!best || bd < best.d) best = { d: bd, far: true, link: o.link }; continue; } }
+    const r = sdPoly(q, o.pts); r.d -= (o.round || 0); r.cp = add(r.cp, mul(r.nrm, o.round || 0));
+    if (!best || r.d < best.d) best = { d: r.d, cp: add(org, add(mul(e, r.cp[0]), mul(n, r.cp[1]))), nrm: add(mul(e, r.nrm[0]), mul(n, r.nrm[1])), link: o.link, local: r.cp };
+  }
+  return best;
+}
+function sdFinger(p, g, cutoff) {
+  if (g.polys) return sdFingerSTL(p, g, cutoff);
+  let best = null;
+  g.shapes.forEach((S, i) => { const r = sdShape(p, S); if (!best || r.d < best.d) { best = r; best.i = i; } });
+  return best;
+}
+// arc-length label along the outline: palmar link1 -> palmar link2 -> tip -> dorsal link2 -> knuckle -> dorsal link1
+function layout(P, g) {
+  const h = g.h, Lp1 = P.l1 - P.s0, Lp2 = P.l2 - h, Lt = Math.PI * h, Lk = h * Math.max(g.t2, 0);
+  const o = { P2: Lp1, T: Lp1 + Lp2 }; o.D2 = o.T + Lt; o.K = o.D2 + Lp2; o.D1 = o.K + Lk; o.end = o.D1 + Lp1;
+  return o;
+}
+function uLabelSTL(P, g, c) {
+  const O = layout(P, g), h = g.h, x = c.local[0], y = c.local[1], Ls = P.l2 - h;
+  if (c.link === 2) {
+    if (x > Ls) return O.T + h * clamp(Math.atan2(x - Ls, y), 0, Math.PI);       // tip arc: 0 = palm side, pi = back
+    return y >= 0 ? O.P2 + x : O.D2 + (Ls - x);
+  }
+  if (y >= 0) return Math.min(x - P.s0, O.P2);                                      // link-1 palm (motor-2 end clamps to the knuckle)
+  if (x > P.l1) { const v = sub(c.cp, g.a2), psi = Math.atan2(dot(v, g.e1), -dot(v, g.n1)); return O.K + h * clamp(g.t2 - psi, 0, Math.max(g.t2, 0)); }
+  return O.D1 + (P.l1 - x);
+}
+function uLabel(P, g, i, cp, c) {
+  if (g.polys) return uLabelSTL(P, g, c);
+  const O = layout(P, g), h = g.h, S = g.shapes[i];
+  if (i === 0) { const v = sub(cp, g.a1), x = dot(v, g.e1), y = dot(v, g.n1); return y >= 0 ? x - P.s0 : O.D1 + (P.l1 - x); }
+  if (i === 2) { const v = sub(cp, g.a2), x = dot(v, g.e2), y = dot(v, g.n2); return y >= 0 ? O.P2 + x : O.D2 + (P.l2 - h - x); }
+  if (i === 3) { const v = sub(cp, g.tc), ce = dot(v, g.e2), cn = dot(v, g.n2); if (ce < 0) return cn > 0 ? O.T : O.D2; return O.T + h * Math.atan2(ce, cn); }
+  const v = sub(cp, g.a2);
+  if (dot(v, g.n1) > 0 && dot(v, g.n2) > 0) return O.P2;
+  const psi = Math.atan2(dot(v, g.e1), -dot(v, g.n1));
+  return O.K + h * clamp(g.t2 - psi, 0, Math.max(g.t2, 0));
+}
+function describe(P, g, u) {
+  const O = layout(P, g), h = g.h;
+  if (u < O.P2) return ["링크 1 손바닥면", u + P.s0, "관절 1에서"];
+  if (u < O.T) return ["링크 2 손바닥면", u - O.P2, "관절 2에서"];
+  if (u < O.D2) return ["손끝 원호", (u - O.T) / h / D2R, "° (손바닥→손등)"];
+  if (u < O.K) return ["링크 2 손등면", P.l2 - h - (u - O.D2), "관절 2에서"];
+  if (u < O.D1) return ["관절 2 너클", u - O.K, "mm 원호"];
+  return ["링크 1 손등면", P.l1 - (u - O.D1), "관절 1에서"];
+}
+const linkFrame = (g, link) => link === 1 ? [g.a1, g.e1, g.n1] : [g.a2, g.e2, g.n2];
+function toBody(g, link, p) { const [o, e, n] = linkFrame(g, link), v = sub(p, o); return [dot(v, e), dot(v, n)]; }
+function toWorld(g, link, b) { const [o, e, n] = linkFrame(g, link); return add(o, add(mul(e, b[0]), mul(n, b[1]))); }
+
+function outlineSamples(P) {
+  // body-frame samples per link for collision tests
+  if (P.geom !== "simple") {
+    const G = geomSet(P), walk = (list, step) => { const out = []; for (const o of list) { const pts = o.pts; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], L = len(sub(b, a)), n = Math.max(1, Math.ceil(L / step)); for (let k = 0; k < n; k++) out.push(add(a, mul(sub(b, a), k / n))); } } return out; };
+    return [walk(G.link1, 5), walk(G.link2, 4)];
+  }
+  const h = P.b / 2, L1 = [], L2 = [];
+  for (let a = -P.mtop; a <= P.l1; a += 6) { L1.push([a, h]); L1.push([a, -h]); }
+  for (let a = 0; a <= P.l2 - h; a += 6) { L2.push([a, h]); L2.push([a, -h]); }
+  for (let k = -6; k <= 6; k++) { const t = k * 15 * D2R; L2.push([P.l2 - h + h * Math.sin(Math.PI / 2 - Math.abs(t)) * 0 + h * Math.cos(t), h * Math.sin(t)]); }
+  for (let k = 0; k < 12; k++) { const t = k * 30 * D2R; L1.push([P.l1 + h * Math.cos(t), h * Math.sin(t)]); }
+  return [L1, L2];
+}
+function obstacles(P) {
+  if (P.geom !== "simple" && !P.dbgBoxObs) return geomSet(P).base.map(o => ({ poly: o.pts, box: o.box, name: "베이스" }));
+  const out = [];
+  for (const sd of [0, 1]) {
+    const x = sd === 0 ? -P.d / 2 : P.d / 2, top = 26 + (sd === 1 ? 23 : 0);
+    out.push({ x0: x - 22, x1: x + 22, y0: -26, y1: -22, name: "브래킷" });
+    out.push({ x0: x - 40, x1: x + 40, y0: -top - 21, y1: -top, name: sd === 0 ? "센서 A" : "센서 B" });
+  }
+  out.push({ x0: P.d / 2 - 22, x1: P.d / 2 + 22, y0: -49, y1: -26, name: "스페이서" });
+  return out;
+}
+function sdObs(p, B, cutoff) {
+  if (!B.poly) return sdBox(p, B);
+  const bd = boxDist(p, B.box); if (cutoff !== undefined && bd > cutoff) return bd;
+  return sdPoly(p, B.poly).d;
+}
+function sdBox(p, B) {
+  const cx = (B.x0 + B.x1) / 2, cy = (B.y0 + B.y1) / 2, qx = Math.abs(p[0] - cx) - (B.x1 - B.x0) / 2, qy = Math.abs(p[1] - cy) - (B.y1 - B.y0) / 2;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0);
+}
+
+function evalState(P, x) {
+  const gL = finger(P, 0, x[0], x[1]), gR = finger(P, 1, x[2], x[3]), p = [x[4], x[5]];
+  const mk = g => { const c = sdFinger(p, g); if (!g.polys) c.link = g.shapes[c.i].link; c.u = uLabel(P, g, c.i, c.cp, c); return c; };
+  return { gL, gR, p, phi: x[6] * D2R, cL: mk(gL), cR: mk(gR) };
+}
+function slipOf(prev, st, which) {
+  // tangential displacement of the object's material point relative to the finger's material point at the old contact
+  const cO = which === 0 ? prev.cL : prev.cR, gO = which === 0 ? prev.gL : prev.gR, gN = which === 0 ? st.gL : st.gR;
+  const cN = which === 0 ? st.cL : st.cR;
+  const fN = toWorld(gN, cO.link, toBody(gO, cO.link, cO.cp));
+  const oN = add(st.p, rot(sub(cO.cp, prev.p), st.phi - prev.phi));
+  const t = [-cN.nrm[1], cN.nrm[0]];
+  return dot(sub(oN, fN), t);
+}
+function frictionExcess(P, st) {
+  const k0 = sub(st.cR.cp, st.cL.cp), L = len(k0) || 1e-9, k = mul(k0, 1 / L);
+  const nL = st.cL.nrm, nR = st.cR.nrm;   // outward finger normals = push direction into the object
+  const aL = Math.acos(clamp(dot(k, nL), -1, 1)) / D2R, aR = Math.acos(clamp(-dot(k, nR), -1, 1)) / D2R;
+  const lim = Math.atan(P.mu) / D2R;
+  return { aL, aR, lim, eL: Math.max(0, aL - lim), eR: Math.max(0, aR - lim) };
+}
+function penalties(P, st, SAMP, OBS) {
+  let col = 0, minClr = 1e9;
+  for (const [gA, gB] of [[st.gL, st.gR], [st.gR, st.gL]]) {
+    for (const link of [1, 2]) for (const b of SAMP[link - 1]) {
+      const w = toWorld(gA, link, b), d = sdFinger(w, gB, P.clr + 8).d;
+      if (d < minClr) minClr = d;
+      if (d < P.clr) col += (P.clr - d) ** 2;
+      if (gA.polys && link === 1 && b[0] < 22) continue;   // STL: horn bracket wraps joint 1 by design; its limit is the joint limit
+      for (const B of OBS) { const db = sdObs(w, B, 2); if (db < 0.5) col += (0.5 - db) ** 2; }
+    }
+  }
+  if (!st.gL.polys || P.dbgSelf) for (const g of [st.gL, st.gR]) {
+    const S = { k: "rect", o: g.a1, e: g.e1, n: g.n1, a0: -P.mtop, a1: P.hbot + P.tweb, h: g.h };
+    for (const b of SAMP[1]) { const d = sdShape(toWorld(g, 2, b), S).d; if (d < P.clr) col += (P.clr - d) ** 2; }
+  }
+  let obj = 0;
+  for (const B of OBS) { const db = sdObs(st.p, B, P.R + 3) - P.R; if (db < 1) obj += (1 - db) ** 2; }
+  if (!st.gL.polys || P.dbgBoxObs) for (const g of [st.gL, st.gR]) { const B = { x0: g.a1[0] - 12, x1: g.a1[0] + 12, y0: -22, y1: 12 }; const db = sdBox(st.p, B) - P.R; if (db < 1) obj += (1 - db) ** 2; }
+  return { col: Math.sqrt(col), obj: Math.sqrt(obj), minClr };
+}
+function residuals(P, x, ctx) {
+  const st = evalState(P, x), r = [], W = ctx.W;
+  const Rc = P.R - (P.delta || 0);
+  r.push(W.c * (st.cL.d - Rc), W.c * (st.cR.d - Rc));
+  r.push(W.tR * (st.cR.u - ctx.uR), W.tL * (st.cL.u - ctx.uL));
+  if (ctx.prev) {
+    r.push(W.sL * slipOf(ctx.prev, st, 0), W.sR * slipOf(ctx.prev, st, 1));
+    for (let i = 0; i < 7; i++) { const dv = Math.abs(x[i] - ctx.xp[i]), cap = i < 4 ? 3 : i < 6 ? 2 : 20; r.push(W.sm * (x[i] - ctx.xp[i]), 20 * Math.max(0, dv - cap)); }
+  }
+  const lim = [[P.th1min, P.th1max], [P.th2min, P.th2max]];
+  for (let i = 0; i < 4; i++) { const [lo, hi] = lim[i % 2]; r.push(W.lim * Math.max(0, lo - x[i]), W.lim * Math.max(0, x[i] - hi)); }
+  const fe = frictionExcess(P, st); r.push(W.fc * fe.eL, W.fc * fe.eR);
+  if (W.fm) r.push(W.fm * Math.max(0, fe.aL - P.fcFrac * fe.lim), W.fm * Math.max(0, fe.aR - P.fcFrac * fe.lim));
+  const pn = penalties(P, st, ctx.SAMP, ctx.OBS); r.push(W.col * pn.col, W.col * pn.obj);
+  if (ctx.yMin !== undefined) r.push(W.up * Math.max(0, ctx.yMin - st.p[1]));
+  if (ctx.goal) for (let i = 0; i < 6; i++) r.push(ctx.goalW * (x[i] - ctx.goal[i]));
+  for (const [c, g, i2] of [[st.cL, st.gL, 1], [st.cR, st.gR, 3]]) {
+    const O = layout(P, g), w = Math.max(0, 1 - Math.abs(c.u - O.P2) / (1.5 * P.R));
+    r.push(W.knee * w * Math.max(0, x[i2]));
+  }
+  for (const c of [st.cL, st.cR]) if (c.link === 1 && (c.i === 0 || c.local)) { const x0 = dot(sub(c.cp, (c === st.cL ? st.gL : st.gR).a1), (c === st.cL ? st.gL : st.gR).e1); if (x0 < P.s0) r.push(W.lim * (P.s0 - x0)); else r.push(0); } else r.push(0);
+  return r;
+}
+const sq = r => r.reduce((a, v) => a + v * v, 0);
+function solveLin(A, b) {
+  const n = b.length, M = A.map((row, i) => [...row, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let pv = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[pv][c])) pv = r;
+    [M[c], M[pv]] = [M[pv], M[c]]; const d = M[c][c] || 1e-12;
+    for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / d; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+  }
+  return M.map((row, i) => row[n] / (row[i] || 1e-12));
+}
+function lm(P, x0, ctx, iters) {
+  let x = x0.slice(), r = residuals(P, x, ctx), f = sq(r), lam = 1e-2;
+  for (let it = 0; it < iters; it++) {
+    const J = []; const hstep = 1e-4;
+    for (let j = 0; j < 7; j++) { const xx = x.slice(); xx[j] += hstep; const rr = residuals(P, xx, ctx); J.push(rr.map((v, i) => (v - r[i]) / hstep)); }
+    const A = [...Array(7)].map((_, i) => [...Array(7)].map((_, j) => J[i].reduce((a, v, k) => a + v * J[j][k], 0)));
+    const g = [...Array(7)].map((_, i) => J[i].reduce((a, v, k) => a + v * r[k], 0));
+    let improved = false;
+    for (let tries = 0; tries < 8; tries++) {
+      const AA = A.map((row, i) => row.map((v, j) => v + (i === j ? lam * (1 + A[i][i]) : 0)));
+      const dx = solveLin(AA, g.map(v => -v)), xn = x.map((v, i) => v + clamp(dx[i], -15, 15));
+      const rn = residuals(P, xn, ctx), fn = sq(rn);
+      if (fn < f) { x = xn; r = rn; f = fn; lam = Math.max(lam / 3, 1e-6); improved = true; break; }
+      lam *= 4;
+    }
+    if (!improved || f < 1e-10) break;
+  }
+  return { x, f };
+}
+const smooth = t => t * t * (3 - 2 * t);
+function plan(P) {
+  const SAMP = outlineSamples(P), OBS = obstacles(P), h = P.b / 2;
+  const g0 = finger(P, 0, 0, 0), O = layout(P, g0);
+  const uR0 = P.rStart - P.s0, uR1 = O.P2 + P.rEnd, uL0 = O.P2 + P.lStart, uL1 = P.lEnd - P.s0;
+  let uR2 = O.D2 + (P.l2 - h - P.dorsalA);
+  if (P.custom) { Object.assign(P, { dorsal: false }); }
+  const cu = P.custom;
+  const Wbase = { c: 40, tR: 4, tL: P.wTL ?? 0.15, sL: P.wSL ?? 40, sR: 40, sm: 0.03, lim: 6, fc: 0.6, col: 8, up: P.upW || 2, fm: P.fcFrac ? 0.15 : 0, knee: P.knee ? 0.4 : 0 };
+  // initial grasp: multistart
+  let best = null;
+  const ctx0 = { W: { ...Wbase, tL: 4 }, uR: cu ? cu.uR0 : uR0, uL: cu ? cu.uL0 : uL0, SAMP, OBS };
+  for (const a of [0, 15, 30]) for (const b of (cu ? [30, 80, 110, 140] : [30, 55, 80])) for (const c of [-10, 5, 20]) for (const dd of [0, 25]) {
+    const gR = finger(P, 1, c, dd), gL = finger(P, 0, a, b);
+    const pR = toWorld(gR, 1, [P.rStart ?? 45, h + P.R]), pL = toWorld(gL, 2, [P.lStart ?? 20, h + P.R]);
+    const x0 = [a, b, c, dd, (pR[0] + pL[0]) / 2, (pR[1] + pL[1]) / 2, 0];
+    const res = lm(P, x0, ctx0, 40);
+    if (!best || res.f < best.f) best = res;
+  }
+  let x = lm(P, best.x, ctx0, 80).x;
+  const frames = [];
+  let st = evalState(P, x);
+  const push = (x, st, phase, sl, relaxed) => {
+    const fe = frictionExcess(P, st), pn = penalties(P, st, SAMP, OBS);
+    frames.push({ x: x.slice(), phase, slipL: sl[0], slipR: sl[1], relaxed, uL: st.cL.u, uR: st.cR.u,
+      gapL: st.cL.d - (P.R - (P.delta || 0)), gapR: st.cR.d - (P.R - (P.delta || 0)), fe, minClr: pn.minClr, col: pn.col, obj: pn.obj });
+  };
+  push(x, st, 0, [0, 0], "");
+  frames[0].targets = cu ? { uR0: cu.uR0, uR1: cu.uR1, uR2: cu.uR1, uL0: cu.uL0, uL1: cu.uL1 } : { uR0, uR1, uR2, uL0, uL1 };
+  const segs = cu ? [[1, P.N1, cu.uR0, cu.uR1, cu.uL0, cu.uL1]] : [[1, P.N1, uR0, uR1, uL0, uL1]];
+  if (P.dorsal) segs.push([2, P.N2, uR1, uR2, uL1, uL1]);
+  let yRef = 0, stop = null;
+  for (const [phase, N, ra, rb, la, lb] of segs) {
+    yRef = st.p[1];
+    let lag = 0;
+    if (stop) break;
+    for (let k = 1; k <= N; k++) {
+      const s = smooth(k / N), uR = ra + (rb - ra) * s, uL = la + (lb - la) * s;
+      const trial = (W, tag) => {
+        const ctx = { W, uR, uL, prev: st, xp: x, SAMP, OBS, yMin: phase === 2 && P.keepUp ? yRef : undefined };
+        const res = lm(P, x, ctx, 25), s2 = evalState(P, res.x);
+        const sl = [slipOf(st, s2, 0), slipOf(st, s2, 1)];
+        const fe = frictionExcess(P, s2), pn = penalties(P, s2, SAMP, OBS);
+        const viol = Math.abs(s2.cL.d - (P.R - (P.delta || 0))) + Math.abs(s2.cR.d - (P.R - (P.delta || 0))) + 0.2 * (fe.eL + fe.eR) + pn.col + pn.obj
+          + Math.abs(s2.cR.u - uR) * 0.2;
+        return { res, s2, sl, viol, tag };
+      };
+      let t = trial(Wbase, "");
+      const bad = tt => tt.viol > 0.3 || Math.abs(tt.sl[0]) + Math.abs(tt.sl[1]) > 0.03;
+      if (bad(t)) {
+        const alt = [trial({ ...Wbase, sL: 0.3 }, "L"), trial({ ...Wbase, sR: 0.3 }, "R"), trial({ ...Wbase, sL: 0.3, sR: 0.3 }, "LR")];
+        for (const a of alt) if (a.viol + 0.5 * (Math.abs(a.sl[0]) + Math.abs(a.sl[1])) < t.viol + 0.5 * (Math.abs(t.sl[0]) + Math.abs(t.sl[1])) - 1e-3) t = a;
+      }
+      // stop the phase at the last valid frame instead of animating through a violation
+      const fe2 = frictionExcess(P, t.s2), pn2 = penalties(P, t.s2, SAMP, OBS);
+      const lim = [[P.th1min, P.th1max], [P.th2min, P.th2max]], limEx = Math.max(...t.res.x.slice(0, 4).map((v, i) => Math.max(lim[i % 2][0] - v, v - lim[i % 2][1], 0)));
+      const gap = Math.max(Math.abs(t.s2.cL.d - (P.R - (P.delta || 0))), Math.abs(t.s2.cR.d - (P.R - (P.delta || 0))));
+      lag = Math.abs(t.s2.cR.u - uR) > 10 ? lag + 1 : 0;
+      const why = pn2.col > 0.3 ? "손가락끼리 또는 손가락과 베이스가 간섭" : pn2.obj > 0.3 ? "물체가 베이스·브래킷에 간섭"
+        : gap > 0.3 ? "접촉 유지 불가" : limEx > 2 ? "관절 한계 도달" : Math.max(fe2.eL, fe2.eR) > 8 ? "마찰 원뿔을 크게 벗어남" : lag > 25 ? "목표 접촉 위치를 따라가지 못함" : null;
+      if (why) { stop = { phase, frame: frames.length, why }; break; }
+      x = t.res.x; st = t.s2;
+      push(x, st, phase, t.sl, t.tag);
+      if (P.onProgress) P.onProgress(frames.length, 1 + P.N1 + (P.dorsal ? P.N2 : 0));
+    }
+  }
+  frames[0].stop = stop;
+  return { frames, O, SAMP, OBS };
+}
+function jointTorques(P, x, F) {
+  // two-contact grasp without gravity: each finger pushes the object along the chord toward the other contact.
+  // tau_i = f . d(p_contact)/d(theta_i), p_contact fixed to the contacting link; N*m, + = flexion
+  const st = evalState(P, x), k0 = sub(st.cR.cp, st.cL.cp), L = len(k0) || 1e-9, k = mul(k0, 1 / L), out = [];
+  for (const [side, c, f] of [[0, st.cL, mul(k, F)], [1, st.cR, mul(k, -F)]]) {
+    const g = side === 0 ? st.gL : st.gR, b = toBody(g, c.link, c.cp), i0 = side * 2;
+    for (let j = 0; j < 2; j++) {
+      const eps = 1e-3, xx = x.slice(); xx[i0 + j] += eps;
+      const g2 = finger(P, side, xx[i0], xx[i0 + 1]), dp = sub(toWorld(g2, c.link, b), c.cp);
+      out.push(dot(f, dp) / (eps * D2R) / 1000);
+    }
+  }
+  return out;   // [L1, L2, R1, R2]
+}
+// ---------------- USB-A insertion with square fingers (flat palm grip, no slip).
+// Link 2 is replaced by a box (J2 -> end, width b2, skin thickness on every face); both palms clamp the
+// housing sides. Without slip, base-link1L-(link2L+plug+link2R)-link1R is a four-bar: ONE degree of freedom.
+// The plug therefore follows a single path: tilt alpha0 -> 0 lands the tip on the port entry (port placed there),
+// and pushing on along the same path rotates the plug while it goes in; we report where it jams in the port.
+// Planner frame: x right, y down, J1 at (+-d/2, 0); angles + = flexion toward the other finger.
+function usbFinger(P, side, t1, t2) {
+  const g = finger(P, side, t1, t2), hw = P.sqW / 2 + P.sqSkin;
+  const box = [[-hw * 0.6, -hw], [P.sqL, -hw], [P.sqL, hw], [-hw * 0.6, hw]];
+  const mk = pts => ({ pts, round: 0, box: polyBox(pts) });
+  let l1 = [];
+  if (P.geom !== "simple") l1 = geomSet(P).link1.map(o => ({ ...o, link: 1 }));
+  else l1 = [{ ...mk([[-P.mtop, -P.b / 2], [P.l1, -P.b / 2], [P.l1, P.b / 2], [-P.mtop, P.b / 2]]), link: 1 }];
+  g.polys = [...l1, { ...mk(box), link: 2 }];
+  g.skin = [[0, hw - P.sqSkin], [P.sqL, hw - P.sqSkin], [P.sqL, hw], [0, hw]];   // palm-side skin band (body frame)
+  return g;
+}
+function plugFrame(alpha) { const a = alpha * D2R; return { u: [Math.sin(a), Math.cos(a)], n: [Math.cos(a), -Math.sin(a)] }; }
+function closeFourBar(P, alpha, sL, sR, off, near) {
+  // housing centre hc such that |J2 - J1| = l1 for both fingers; J2 = hc -/+ off*n - s*u
+  const { u, n } = plugFrame(alpha), aL = add(mul(n, -off), mul(u, -sL)), aR = add(mul(n, off), mul(u, -sR));
+  const J1L = [-P.d / 2, 0], J1R = [P.d / 2, 0], CL = sub(J1L, aL), CR = sub(J1R, aR), m = mul(add(CL, CR), 0.5), dv = sub(CR, CL), dd = len(dv);
+  if (dd > 2 * P.l1 || dd < 1e-9) return null;
+  const hh = Math.sqrt(P.l1 * P.l1 - dd * dd / 4), perp = [-dv[1] / dd, dv[0] / dd];
+  const c1 = add(m, mul(perp, hh)), c2 = sub(m, mul(perp, hh));
+  const hc = near ? (len(sub(c1, near)) < len(sub(c2, near)) ? c1 : c2) : (c1[1] > c2[1] ? c1 : c2);
+  const J2L = add(hc, aL), J2R = add(hc, aR);
+  const t1L = Math.atan2(J2L[0] - J1L[0], J2L[1]) / D2R, t1R = Math.atan2(-(J2R[0] - J1R[0]), J2R[1]) / D2R;
+  return { hc, u, n, x: [t1L, alpha - t1L, t1R, -alpha - t1R], J2L, J2R };
+}
+function insidePoly(q, pts) { let ins = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[j], b = pts[i]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < a[0] + (q[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) ins = !ins; } return ins; }
+function torquesFor(P, side, x2, cp, f) {
+  const g = finger(P, side, x2[0], x2[1]), b = toBody(g, 2, cp), out = [];
+  for (let j = 0; j < 2; j++) { const xx = x2.slice(); xx[j] += 1e-3; const g2 = finger(P, side, xx[0], xx[1]); out.push(dot(f, sub(toWorld(g2, 2, b), cp)) / (1e-3 * D2R) / 1000); }
+  return out;
+}
+function usbPlan(P) {
+  const SAMP = outlineSamples(P), OBS = obstacles(P), w = P.uW / 2, A0 = P.uAlpha0, sg = A0 >= 0 ? 1 : -1;
+  const sL = P.sqGripL, sR = P.sqGripR, tipOff = 0.5 * P.uHous + P.uMetal;      // housing centre -> tip centre
+  const gripN = F => Math.max(P.Fc, P.uSF * (F / 2) / P.mu);
+  const offOf = N => w + P.sqW / 2 + P.sqSkin - (P.soft ? Math.min(N / P.kc, P.sqSkin) : 0);
+  // ---- aligned pose (alpha = 0) at the approach grip force defines where the port is
+  const a0 = closeFourBar(P, 0, sL, sR, offOf(gripN(0)));
+  if (!a0) return [{ fail: "이 잡는 위치로는 두 손가락이 플러그에 닿을 수 없음" }];
+  let px, py;
+  if (P.uPortAt === "start") {
+    // user's sketch: at the start tilt the plug's leading corner is already caught in the port mouth (0.5 mm in)
+    const s0 = closeFourBar(P, A0, sL, sR, offOf(gripN(0)));
+    if (!s0) return [{ fail: "시작 각도에서 두 손가락이 플러그를 쥘 수 없음" }];
+    const t0 = add(s0.hc, mul(s0.u, tipOff)), lead = A0 >= 0 ? sub(t0, mul(s0.n, w)) : add(t0, mul(s0.n, w));
+    px = lead[0] + (A0 >= 0 ? 1 : -1) * (w + P.uClr - 1); py = lead[1] - 0.5;
+  } else { const tip0 = add(a0.hc, mul(a0.u, tipOff)); px = tip0[0]; py = tip0[1]; }
+  const slot = w + P.uClr, post = [[px - P.uPostW / 2, py], [px + P.uPostW / 2, py], [px + P.uPostW / 2, py + 80], [px - P.uPostW / 2, py + 80]];
+  // ---- walk the one-DoF path: alpha0 -> 0 (approach), then on along the path in the direction that goes deeper (push)
+  const depthAt = a => { const st = closeFourBar(P, a, sL, sR, offOf(gripN(P.uFins)), a0.hc); if (!st) return -1e9; const t = add(st.hc, mul(st.u, tipOff)); return Math.max(...[add(t, mul(st.n, w)), sub(t, mul(st.n, w))].map(p => p[1] - py)); };
+  const dirP = depthAt(0.5) >= depthAt(-0.5) ? 1 : -1, stepA = 0.25;
+  const plan = [];
+  const nA = Math.max(1, Math.round(Math.abs(A0) / stepA)); for (let k = 0; k <= nA; k++) plan.push({ alpha: A0 * (1 - k / nA), phase: 1 });
+  for (let k = 1; k <= 400; k++) plan.push({ alpha: dirP * stepA * k, phase: 2 });
+  const frames = []; let near = null, jam = null, firstBad = null, prevDepth = -1e9, stopWhy = null;
+  for (const { alpha, phase } of plan) {
+    let F = 0, N = gripN(0), st = closeFourBar(P, alpha, sL, sR, offOf(N), near);
+    if (!st) { stopWhy = "closure"; break; }
+    let tip = add(st.hc, mul(st.u, tipOff));
+    let depth = Math.max(...[add(tip, mul(st.n, w)), sub(tip, mul(st.n, w))].map(p => p[1] - py));
+    if (phase === 2) {
+      if (depth < prevDepth - 1e-6) { stopWhy = "deadend"; break; }
+      F = depth > 0 ? P.uFins : 0; N = gripN(F);
+      const st2 = closeFourBar(P, alpha, sL, sR, offOf(N), st.hc); if (st2) st = st2;
+      tip = add(st.hc, mul(st.u, tipOff));
+    }
+    const G = { tc: tip, top: sub(tip, mul(st.u, P.uMetal + P.uHous)) };
+    const plug = [add(G.tc, mul(st.n, w)), add(G.top, mul(st.n, w)), sub(G.top, mul(st.n, w)), sub(G.tc, mul(st.n, w))];
+    depth = Math.max(plug[0][1], plug[3][1]) - py;
+    near = st.hc; prevDepth = depth;
+    // ---- jam check: every plug point below the entry must lie inside the slot (half width w + clearance)
+    let jamNow = false, pen = 0;
+    const below = []; for (let i = 0; i < 4; i++) { const a = plug[i], b = plug[(i + 1) % 4]; if (a[1] > py) below.push(a); if ((a[1] - py) * (b[1] - py) < 0) { const t = (py - a[1]) / (b[1] - a[1]); below.push(add(a, mul(sub(b, a), t))); } }
+    for (const p of below) if (Math.abs(p[0] - px) > slot + 1e-6) { jamNow = true; pen = Math.max(pen, p[1] - py); }
+    const why = [];
+    if (jamNow) why.push(P.uPortAt === "start" ? (pen > 0.3 ? "플러그가 포트 면을 파고듦" : "플러그가 포트 면에 닿음") : phase === 1 ? "맞추는 도중 플러그가 포트에 먼저 닿음" : depth > 0.05 ? "포트 안에서 끼임" : "플러그 끝이 입구 밖 포트 면에 닿음");
+    for (const [i, lo, hi] of [[0, P.th1min, P.th1max], [1, P.th2min, P.th2max], [2, P.th1min, P.th1max], [3, P.th2min, P.th2max]]) if (st.x[i] < lo - 1e-6 || st.x[i] > hi + 1e-6) why.push((i < 2 ? "왼손" : "오른손") + " 관절 한계");
+    // ---- statics: squeeze N on both palms, the axial push split equally as palm shear (port force on the axis)
+    const T = F / 2, cL = sub(st.hc, mul(st.n, w)), cR = add(st.hc, mul(st.n, w));
+    const fL = add(mul(st.n, N), mul(st.u, T)), fR = add(mul(st.n, -N), mul(st.u, T));
+    const tq = [...torquesFor(P, 0, [st.x[0], st.x[1]], cL, fL), ...torquesFor(P, 1, [st.x[2], st.x[3]], cR, fR)];
+    // ---- interference (square link 2 + skin, STL link 1): fingers, base, port post, plug body
+    const gL = usbFinger(P, 0, st.x[0], st.x[1]), gR = usbFinger(P, 1, st.x[2], st.x[3]);
+    const sh = w - 0.4 - (P.soft ? Math.min(N / P.kc, P.sqSkin) : 0), plugIn = [add(G.tc, mul(st.n, sh)), add(G.top, mul(st.n, sh)), sub(G.top, mul(st.n, sh)), sub(G.tc, mul(st.n, sh))];
+    let minClr = 1e9, hitPost = false, hitBase = false, hitPlug = false;
+    const S2 = []; { const b = gL.polys[gL.polys.length - 1].pts; for (let i = 0; i < 4; i++) { const p = b[i], q = b[(i + 1) % 4], L = len(sub(q, p)), nn = Math.ceil(L / 3); for (let k = 0; k < nn; k++) S2.push(add(p, mul(sub(q, p), k / nn))); } }
+    for (const [gA, gB] of [[gL, gR], [gR, gL]]) for (const [link, list] of [[1, SAMP[0]], [2, S2]]) for (const b of list) {
+      const wp = toWorld(gA, link, b), dd = sdFinger(wp, gB, 12).d; if (dd < minClr) minClr = dd;
+      if (insidePoly(wp, post)) hitPost = true;
+      if (insidePoly(wp, plugIn)) hitPlug = true;
+      if (!(link === 1 && b[0] < 22)) for (const B of OBS) if (sdObs(wp, B, 2) < 0) hitBase = true;
+    }
+    if (minClr < 0.5) why.push("손가락끼리 간섭");
+    if (hitPost) why.push("손가락이 포트 기둥에 닿음");
+    if (hitPlug) why.push("손가락이 플러그를 파고듦");
+    if (hitBase) why.push("손가락이 베이스에 닿음");
+    const lead = A0 >= 0 ? plug[3] : plug[0];
+    if (!frames.length) usbPlan._lead0 = lead;
+    const f = { phase, alpha, depth: Math.max(0, depth), pen, cornerShift: sub(lead, usbPlan._lead0 || lead), x: st.x, plug, metal: [plug[0], add(plug[0], mul(st.u, -P.uMetal)), add(plug[3], mul(st.u, -P.uMetal)), plug[3]],
+      u: st.u, n: st.n, tc: G.tc, cL, cR, N, need: P.uSF * T / P.mu, T: [T, T], Fext: F, delta: P.soft ? Math.min(N / P.kc, P.sqSkin) : 0, tq, minClr, why, gL, gR };
+    delete f.gL; delete f.gR;
+    if (jamNow && phase === 2 && !jam) jam = { frame: frames.length, depth: f.depth, alpha };
+    if (why.length && !firstBad) firstBad = { frame: frames.length, why: why.join(", ") };
+    frames.push(f);
+    if (phase === 2 && (f.depth >= P.uDepth || (jam && frames.length - jam.frame > 16))) break;
+  }
+  frames[0].post = post; frames[0].port = [px, py]; frames[0].slot = slot; frames[0].jam = jam; frames[0].firstBad = firstBad; frames[0].stop = stopWhy;
+  return frames;
+}
+// ---------------- USB, prescribed plug motion (what the user means): the plug starts already caught on the port edge
+// at the start tilt, is stood up by pivoting about that corner, then goes straight in. Each square finger keeps its
+// flat palm on the housing side (link 2 parallel to the plug); the palm is allowed to slide along the side, and we
+// report how far it slides and whether the fingers can push at all.
+function usbPrescribed(P) {
+  const SAMP = outlineSamples(P), OBS = obstacles(P), w = P.uW / 2, A0 = P.uAlpha0, sg = A0 >= 0 ? 1 : -1;
+  const px = P.uPortX, py = P.uPortY, tipOff = 0.5 * P.uHous + P.uMetal, hw0 = P.sqW / 2 + P.sqSkin;
+  const skinD = N => P.soft ? Math.min(N / P.kc, P.sqSkin) : 0, Nhold = Math.max(P.Fc, 0.5), off = w + hw0 - skinD(Nhold);
+  const post = [[px - P.uPostW / 2, py], [px + P.uPostW / 2, py], [px + P.uPostW / 2, py + 80], [px - P.uPostW / 2, py + 80]];
+  const corner = [px - sg * w, py];
+  const plan = [];
+  const nA = Math.max(1, Math.round(Math.abs(A0) / 0.5));
+  for (let k = 0; k <= nA; k++) plan.push({ phase: 1, alpha: A0 * (1 - k / nA) });
+  for (let k = 1; k <= 48; k++) plan.push({ phase: 2, alpha: 0, depth: P.uDepth * k / 48 });
+  const frames = []; let prevS = null, firstBad = null; const slide = [0, 0], slidePh = { 1: [0, 0], 2: [0, 0] };
+  const J1s = [[-P.d / 2, 0], [P.d / 2, 0]];
+  for (const ps of plan) {
+    const a = ps.alpha * D2R, u = [Math.sin(a), Math.cos(a)], n = [Math.cos(a), -Math.sin(a)];
+    const tc = ps.phase === 1 ? add(corner, mul(n, sg * w)) : [px, py + ps.depth], hc = sub(tc, mul(u, tipOff));
+    const top = sub(tc, mul(u, tipOff + P.uHous / 2));
+    const plug = [add(tc, mul(n, w)), add(top, mul(n, w)), sub(top, mul(n, w)), sub(tc, mul(n, w))];
+    const why = [], x = [], S = [], cps = [];
+    for (const side of [0, 1]) {
+      const nn = side === 0 ? mul(n, -1) : n, c = sub(add(hc, mul(nn, off)), J1s[side]), cu = dot(c, u), disc = cu * cu - dot(c, c) + P.l1 * P.l1;
+      let best = null;
+      if (disc >= 0) for (const s of [cu - Math.sqrt(disc), cu + Math.sqrt(disc)]) {
+        const J2 = sub(add(hc, mul(nn, off)), mul(u, s)), v = sub(J2, J1s[side]), sx = side === 0 ? 1 : -1;
+        const t1 = Math.atan2(sx * v[0], v[1]) / D2R, t2 = (side === 0 ? ps.alpha : -ps.alpha) - t1;
+        const onPalm = s - P.uHous / 2 >= -1e-6 && s + P.uHous / 2 <= P.sqL + 1e-6, inLim = t1 >= P.th1min && t1 <= P.th1max && t2 >= P.th2min && t2 <= P.th2max;
+        const score = (onPalm ? 0 : 1000) + (inLim ? 0 : 500) + (prevS ? Math.abs(s - prevS[side]) : -s * 1e-3);
+        if (!best || score < best.score) best = { s, t1, t2, onPalm, inLim, score };
+      }
+      if (!best) { why.push((side ? "오른손" : "왼손") + " 손바닥이 플러그 옆면에 닿지 않음"); best = { s: prevS ? prevS[side] : 0, t1: frames.length ? frames[frames.length - 1].x[side * 2] : 0, t2: frames.length ? frames[frames.length - 1].x[side * 2 + 1] : 0, onPalm: true, inLim: true }; }
+      if (!best.onPalm) why.push((side ? "오른손" : "왼손") + " 하우징이 손바닥 밖으로 벗어남");
+      if (!best.inLim) why.push((side ? "오른손" : "왼손") + " 관절 한계");
+      x.push(best.t1, best.t2); S.push(best.s); cps.push(add(hc, mul(nn, w)));
+    }
+    if (prevS) for (const i of [0, 1]) { const d = S[i] - prevS[i]; slide[i] += Math.abs(d); slidePh[ps.phase][i] += d; }
+    prevS = S;
+    // statics: squeeze N; pushing needs the palms to move DOWN relative to the plug (s decreasing) so friction drags it in.
+    let F = 0, T = [0, 0], N = Nhold, canPush = true;
+    if (ps.phase === 1) F = P.uPress;
+    if (ps.phase === 2) F = P.uFins;
+    if (F > 0) {
+      N = Math.max(Nhold, P.uSF * (F / 2) / P.mu);
+      const last = frames[frames.length - 1], ds = last ? [S[0] - last.S[0], S[1] - last.S[1]] : [0, 0];
+      // static if the palm does not slide; kinetic friction opposes the plug's motion relative to the palm
+      for (const i of [0, 1]) T[i] = Math.abs(ds[i]) < 1e-4 ? F / 2 : (ds[i] < 0 ? P.mu * N : -P.mu * N);
+      if (T[0] + T[1] < F - 1e-6) { canPush = false; why.push("손가락으로 밀 수 없음 (손바닥 위로 플러그가 미끄러져 내려감)"); }
+    }
+    const fL = add(mul(n, N), mul(u, T[0])), fR = add(mul(n, -N), mul(u, T[1]));
+    const tq = [...torquesFor(P, 0, [x[0], x[1]], cps[0], fL), ...torquesFor(P, 1, [x[2], x[3]], cps[1], fR)];
+    // interference
+    const gL = usbFinger(P, 0, x[0], x[1]), gR = usbFinger(P, 1, x[2], x[3]);
+    const sh = w - 0.4 - skinD(N), plugIn = [add(tc, mul(n, sh)), add(top, mul(n, sh)), sub(top, mul(n, sh)), sub(tc, mul(n, sh))];
+    let minClr = 1e9, hitPost = false, hitPlug = false, hitBase = false;
+    const S2 = []; { const bb = gL.polys[gL.polys.length - 1].pts; for (let i = 0; i < 4; i++) { const p = bb[i], q = bb[(i + 1) % 4], L = len(sub(q, p)), nn = Math.ceil(L / 3); for (let k = 0; k < nn; k++) S2.push(add(p, mul(sub(q, p), k / nn))); } }
+    for (const [gA, gB] of [[gL, gR], [gR, gL]]) for (const [link, list] of [[1, SAMP[0]], [2, S2]]) for (const b of list) {
+      const wp = toWorld(gA, link, b), dd = sdFinger(wp, gB, 12).d; if (dd < minClr) minClr = dd;
+      if (insidePoly(wp, post)) hitPost = true;
+      if (insidePoly(wp, plugIn)) hitPlug = true;
+      if (!(link === 1 && b[0] < 22)) for (const B of OBS) if (sdObs(wp, B, 2) < 0) hitBase = true;
+    }
+    if (minClr < 0.5) why.push("손가락끼리 간섭");
+    if (hitPost) why.push("손가락이 포트 기둥에 닿음");
+    if (hitPlug) why.push("손가락이 플러그를 파고듦");
+    if (hitBase) why.push("손가락이 베이스에 닿음");
+    const f = { phase: ps.phase, alpha: ps.alpha, depth: ps.phase === 2 ? ps.depth : 0, x, S, plug, metal: [plug[0], add(plug[0], mul(u, -P.uMetal)), add(plug[3], mul(u, -P.uMetal)), plug[3]],
+      u, n, tc, cL: cps[0], cR: cps[1], corner: ps.phase === 1 ? corner : null, N, T, Fext: F, delta: skinD(N), tq, minClr, why, canPush, need: P.uSF * (F / 2) / P.mu };
+    if (why.length && !firstBad) firstBad = { frame: frames.length, why: why.join(", ") };
+    frames.push(f);
+  }
+  frames[0].post = post; frames[0].port = [px, py]; frames[0].slot = w + P.uClr; frames[0].firstBad = firstBad; frames[0].slide = slide; frames[0].slidePh = slidePh;
+  return frames;
+}
+// ---------------- USB regrasp: hold with flat palms -> align and engage E mm -> release -> press the housing's
+// two top corners with the PALM faces (side of link 2, where GelSight goes) tilted by beta, both fingers (V press).
+function palmPress(P, side, corner, beta, hw) {
+  // palm face of `side` touches `corner`; palm normal (finger -> plug) is (+-sin b, cos b). Solve s3 (distance along link 2
+  // from J2 to the contact) so that |J2 - J1| = l1. Returns {x2, s3, J2, n2, e2} or null.
+  const b = beta * D2R, T = (beta - 90) * D2R, sx = side === 0 ? 1 : -1;
+  const e2 = [sx * Math.sin(T), Math.cos(T)], n2 = side === 0 ? [Math.cos(T), -Math.sin(T)] : [-Math.cos(T), -Math.sin(T)];
+  const J1 = [side === 0 ? -P.d / 2 : P.d / 2, 0], c = sub(sub(corner, mul(n2, hw)), J1), ce = dot(c, e2), disc = ce * ce - dot(c, c) + P.l1 * P.l1;
+  if (disc < 0) return null;
+  const out = [];
+  for (const s3 of [ce + Math.sqrt(disc), ce - Math.sqrt(disc)]) {
+    if (s3 < 2 || s3 > P.sqL - 1) continue;
+    const J2 = sub(sub(corner, mul(n2, hw)), mul(e2, s3)), v = sub(J2, J1);
+    const t1 = Math.atan2(sx * v[0], v[1]) / D2R, t2 = (beta - 90) - t1;
+    out.push({ x2: [t1, t2], s3, J2, n2, e2 });
+  }
+  const ok = out.filter(o => o.x2[0] >= P.th1min && o.x2[0] <= P.th1max && o.x2[1] >= P.th2min && o.x2[1] <= P.th2max);
+  return (ok.length ? ok : out)[0] ? { ...(ok.length ? ok : out)[0], limitOk: ok.length > 0 } : null;
+}
+function usbRegrasp(P) {
+  const SAMP = outlineSamples(P), OBS = obstacles(P), w = P.uW / 2, A0 = P.uAlpha0, sL = P.sqGripL, sR = P.sqGripR;
+  const tipOff = 0.5 * P.uHous + P.uMetal, hw0 = P.sqW / 2 + P.sqSkin, skinD = N => P.soft ? Math.min(N / P.kc, P.sqSkin) : 0;
+  const Nhold = Math.max(P.Fc, P.uSF * (P.uEngF / 2) / P.mu), offHold = w + hw0 - skinD(Nhold);
+  const a0 = closeFourBar(P, 0, sL, sR, offHold);
+  if (!a0) return [{ fail: "이 잡는 위치로는 두 손가락이 플러그에 닿을 수 없음" }];
+  const tip0 = add(a0.hc, mul(a0.u, tipOff)), px = tip0[0], py = tip0[1] - P.uEng;    // plug is E mm in when aligned
+  const slot = w + P.uClr, post = [[px - P.uPostW / 2, py], [px + P.uPostW / 2, py], [px + P.uPostW / 2, py + 80], [px - P.uPostW / 2, py + 80]];
+  const frames = []; let near = null, firstBad = null, entry = null;
+  const plugAt = (hc, u, n) => { const t = add(hc, mul(u, tipOff)), top = sub(t, mul(u, P.uMetal + P.uHous)); return { tc: t, poly: [add(t, mul(n, w)), add(top, mul(n, w)), sub(top, mul(n, w)), sub(t, mul(n, w))] }; };
+  const checks = (gL, gR, plugPoly, why, contactPts, shrink) => {
+    let minClr = 1e9, hitPost = false, hitPlug = false, hitBase = false;
+    const plugC = [0, 1, 2, 3].map(i => plugPoly[i]), cx = (plugC[0][0] + plugC[2][0]) / 2, cy = (plugC[0][1] + plugC[2][1]) / 2;
+    const plugIn = plugC.map(p => { const d = sub(p, [cx, cy]), L = len(d); return add([cx, cy], mul(d, Math.max(0, (L - shrink) / L))); });
+    const S2 = []; { const bb = gL.polys[gL.polys.length - 1].pts; for (let i = 0; i < 4; i++) { const p = bb[i], q = bb[(i + 1) % 4], L = len(sub(q, p)), nn = Math.ceil(L / 3); for (let k = 0; k < nn; k++) S2.push(add(p, mul(sub(q, p), k / nn))); } }
+    for (const [gA, gB] of [[gL, gR], [gR, gL]]) for (const [link, list] of [[1, SAMP[0]], [2, S2]]) for (const b of list) {
+      const wp = toWorld(gA, link, b), dd = sdFinger(wp, gB, 12).d; if (dd < minClr) minClr = dd;
+      if (insidePoly(wp, post)) hitPost = true;
+      if (insidePoly(wp, plugIn) && !contactPts.some(c => len(sub(wp, c)) < 4)) hitPlug = true;
+      if (!(link === 1 && b[0] < 22)) for (const B of OBS) if (sdObs(wp, B, 2) < 0) hitBase = true;
+    }
+    if (minClr < 0.5) why.push("손가락끼리 간섭");
+    if (hitPost) why.push("손가락이 포트 기둥에 닿음");
+    if (hitPlug) why.push("손가락이 플러그를 파고듦");
+    if (hitBase) why.push("손가락이 베이스에 닿음");
+    return minClr;
+  };
+  const limits = (x, why) => { for (const [i, lo, hi] of [[0, P.th1min, P.th1max], [1, P.th2min, P.th2max], [2, P.th1min, P.th1max], [3, P.th2min, P.th2max]]) if (x[i] < lo - 1e-6 || x[i] > hi + 1e-6) why.push((i < 2 ? "왼손" : "오른손") + " 관절 한계"); };
+  // ---- phase 1: hold with both palms, tilt alpha0 -> 0 along the four-bar path; the plug enters the last E mm
+  const nA = Math.max(1, Math.round(Math.abs(A0) / 0.25));
+  for (let k = 0; k <= nA; k++) {
+    const alpha = A0 * (1 - k / nA), st = closeFourBar(P, alpha, sL, sR, offHold, near);
+    if (!st) { firstBad = firstBad || { frame: frames.length, why: "4절 링크가 이어지지 않음" }; break; }
+    near = st.hc;
+    const pl = plugAt(st.hc, st.u, st.n), depth = Math.max(pl.poly[0][1], pl.poly[3][1]) - py, why = [];
+    // part of the plug already below the entry must sit inside the opening (+ lead-in chamfer)
+    let over = 0; for (let i = 0; i < 4; i++) { const a = pl.poly[i], b = pl.poly[(i + 1) % 4]; const pts = []; if (a[1] > py) pts.push(a); if ((a[1] - py) * (b[1] - py) < 0) { const t = (py - a[1]) / (b[1] - a[1]); pts.push(add(a, mul(sub(b, a), t))); } for (const p of pts) over = Math.max(over, Math.abs(p[0] - px) - slot); }
+    if (depth > 0 && entry === null) entry = { alpha, frame: frames.length };
+    if (over > P.uChamf + 1e-6) why.push("플러그 모서리가 입구 바깥 포트 면에 닿음");
+    limits(st.x, why);
+    const F = depth > 0 ? P.uEngF : 0, T = F / 2, cL = sub(st.hc, mul(st.n, w)), cR = add(st.hc, mul(st.n, w));
+    const fL = add(mul(st.n, Nhold), mul(st.u, T)), fR = add(mul(st.n, -Nhold), mul(st.u, T));
+    const tq = [...torquesFor(P, 0, [st.x[0], st.x[1]], cL, fL), ...torquesFor(P, 1, [st.x[2], st.x[3]], cR, fR)];
+    const gL = usbFinger(P, 0, st.x[0], st.x[1]), gR = usbFinger(P, 1, st.x[2], st.x[3]);
+    const minClr = checks(gL, gR, pl.poly, why, [cL, cR], 0.4 + skinD(Nhold));
+    frames.push({ phase: 1, alpha, depth: Math.max(0, depth), over: Math.max(0, over), x: st.x, plug: pl.poly, u: st.u, n: st.n, tc: pl.tc,
+      contacts: [[cL, fL], [cR, fR]], N: Nhold, Fext: F, delta: skinD(Nhold), tq, minClr, why });
+    if (why.length && !firstBad) firstBad = { frame: frames.length - 1, why: why.join(", ") };
+  }
+  if (!frames.length) return [{ fail: "4절 링크가 이어지지 않음" }];
+  // ---- phase 3 poses (needed for the regrasp path): palms press the two top corners, V angle beta
+  const pressPose = depth => {
+    const u = [0, 1], n = [1, 0], tc = [px, py + depth], pl = plugAt(sub(tc, mul(u, tipOff)), u, n);
+    const N = P.uFins / (2 * Math.cos(P.uBeta * D2R)), hw = hw0 - skinD(N);
+    const cTL = pl.poly[2], cTR = pl.poly[1];                 // top-left (-n) and top-right (+n) corners
+    const L = palmPress(P, 0, cTL, P.uBeta, hw), R = palmPress(P, 1, cTR, P.uBeta, hw);
+    return { pl, N, L, R, tc, u, n };
+  };
+  const pp0 = pressPose(P.uEng);
+  if (!pp0.L || !pp0.R) return [...frames.map(f => f), { fail: `누르는 각도 ${P.uBeta}°로는 손바닥이 하우징 위 모서리에 닿지 않음 (포트가 J1에서 ${fmt3(py)} mm 아래라 너무 멂)` }].slice(-1);
+  // ---- phase 2: release (open theta1 outward), move above, come down onto the corners - no load
+  const last = frames[frames.length - 1].x, target = [pp0.L.x2[0], pp0.L.x2[1], pp0.R.x2[0], pp0.R.x2[1]];
+  const way1 = [last[0] - P.uOpen, last[1], last[2] - P.uOpen, last[3]], way2 = [target[0] - P.uOpen, target[1], target[2] - P.uOpen, target[3]];
+  const engPoly = plugAt(sub([px, py + P.uEng], mul([0, 1], tipOff)), [0, 1], [1, 0]).poly;
+  for (const [qa, qb] of [[last, way1], [way1, way2], [way2, target]]) for (let k = 1; k <= 10; k++) {
+    const x = qa.map((v, i) => v + (qb[i] - v) * k / 10), why = [];
+    limits(x, why);
+    const gL = usbFinger(P, 0, x[0], x[1]), gR = usbFinger(P, 1, x[2], x[3]);
+    const minClr = checks(gL, gR, engPoly, why, k === 10 && qb === target ? [pp0.pl.poly[2], pp0.pl.poly[1]] : [], 0.4);
+    frames.push({ phase: 2, alpha: 0, depth: P.uEng, over: 0, x, plug: engPoly, u: [0, 1], n: [1, 0], tc: [px, py + P.uEng], contacts: [], N: 0, Fext: 0, delta: 0, tq: [0, 0, 0, 0], minClr, why });
+    if (why.length && !firstBad) firstBad = { frame: frames.length - 1, why: why.join(", ") };
+  }
+  // ---- phase 3: press down to the target depth
+  const n3 = 24;
+  for (let k = 0; k <= n3; k++) {
+    const depth = P.uEng + (P.uDepth - P.uEng) * k / n3, pp = pressPose(depth), why = [];
+    if (!pp.L || !pp.R) { why.push("손바닥이 모서리에 닿지 않음"); frames.push({ ...frames[frames.length - 1], phase: 3, why }); if (!firstBad) firstBad = { frame: frames.length - 1, why: why.join(", ") }; break; }
+    const x = [...pp.L.x2, ...pp.R.x2]; limits(x, why);
+    const fL = mul(pp.L.n2, pp.N), fR = mul(pp.R.n2, pp.N);
+    const tq = [...torquesFor(P, 0, pp.L.x2, pp.pl.poly[2], fL), ...torquesFor(P, 1, pp.R.x2, pp.pl.poly[1], fR)];
+    const gL = usbFinger(P, 0, x[0], x[1]), gR = usbFinger(P, 1, x[2], x[3]);
+    const minClr = checks(gL, gR, pp.pl.poly, why, [pp.pl.poly[2], pp.pl.poly[1]], 0.4);
+    frames.push({ phase: 3, alpha: 0, depth, over: 0, x, plug: pp.pl.poly, u: pp.u, n: pp.n, tc: pp.tc, contacts: [[pp.pl.poly[2], fL], [pp.pl.poly[1], fR]], N: pp.N, Fext: P.uFins,
+      delta: skinD(pp.N), tq, minClr, why, s3: [pp.L.s3, pp.R.s3] });
+    if (why.length && !firstBad) firstBad = { frame: frames.length - 1, why: why.join(", ") };
+  }
+  frames[0].post = post; frames[0].port = [px, py]; frames[0].slot = slot; frames[0].firstBad = firstBad; frames[0].entry = entry;
+  return frames;
+}
+function fmt3(v) { return (Math.round(v * 100) / 100).toString(); }
+
+if (typeof module !== "undefined") module.exports = { usbPlan, usbPrescribed, usbRegrasp, palmPress, usbFinger, closeFourBar, jointTorques, sdFinger, geomSet, slipOf, plan, finger, evalState, describe, layout, obstacles, D2R, lm, residuals, frictionExcess, penalties, outlineSamples, toWorld };
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const core = (() => { const m = { exports: {} }; new Function("module", $("core-src").textContent)(m); return m.exports; })();
+const syncMode = () => { const m = $("mode").value; for (const k of ["linear", "staged", "tip", "usb"]) document.querySelectorAll(".m-" + k).forEach(e => e.hidden = m !== k);
+  document.querySelectorAll(".m-roll").forEach(e => e.hidden = m === "usb");
+  if (m === "usb" && $("th2min").value === "0") $("th2min").value = "-120";
+  if (m !== "usb" && $("th2min").value === "-120") $("th2min").value = "0"; };
+const STL_DIMS = { d: 120, l1: 112, l2: 81.5, b: 31.5 };
+const GEOM_HINT = {
+  full: "원통이 손가락 폭 전체에 걸친다고 봅니다. 관절 2에서 28 mm까지는 양쪽 브래킷 팔(±10 mm)만 있어 껍질(±15.75 mm)보다 낮습니다.",
+  short: "원통이 가운데 30 mm 안에만 닿는다고 봅니다. 관절 2에서 23 mm까지는 링크 2가 비어 있습니다.",
+  filled: "관절 2 쪽 빈 구간을 껍질 높이(±15.75 mm)로 채우고, 관절 2를 반경 15.75 mm 원호로 덮은 설계 제안입니다.",
+  simple: "기존 플래너의 단순 모델입니다. 치수는 직접 입력합니다." };
+function syncGeom() {
+  const g = $("geom").value, stl = g !== "simple";
+  for (const k of ["d", "l1", "l2", "b"]) { if (stl) $(k).value = STL_DIMS[k]; $(k).disabled = stl; }
+  $("geomHint").textContent = GEOM_HINT[g];
+}
+function syncSoft() {
+  const F = +$("Fc").value, k = +$("kc").value, R = +$("R").value, on = $("soft").checked, dl = Math.min(F / k, 0.6 * R);
+  $("FcOut").textContent = F.toFixed(1) + " N"; $("kcOut").textContent = k.toFixed(0) + " N/mm";
+  $("kc").disabled = !on;
+  $("softOut").textContent = on ? `눌림 δ = ${dl.toFixed(2)} mm · 접촉 폭 2a = ${(2 * Math.sqrt(Math.max(0, 2 * R * dl - dl * dl))).toFixed(1)} mm` : "딱딱한 점 접촉 (δ = 0). 토크는 접촉력 F로 계산합니다.";
+  const t = $("skinOn").checked ? +$("skinT").value : 0; $("skinT").disabled = !$("skinOn").checked;
+  if (on && t > 0 && dl > 0.6 * t) { $("softOut").textContent += ` · 실리콘 ${t} mm의 60%를 넘게 눌림 → 선형 스프링 가정이 맞지 않을 수 있음`; $("softOut").style.color = css("--warn"); } else $("softOut").style.color = "";
+}
+let rerunTimer = null;
+const rerunSoon = () => { clearTimeout(rerunTimer); rerunTimer = setTimeout(run, 350); };
+$("geom").addEventListener("change", () => { syncGeom(); run(); });
+for (const id of ["Fc", "kc"]) { $(id).addEventListener("input", syncSoft); $(id).addEventListener("change", rerunSoon); }
+$("soft").addEventListener("change", () => { syncSoft(); run(); });
+$("skinOn").addEventListener("change", () => { syncSoft(); run(); }); $("skinT").addEventListener("change", () => { syncSoft(); run(); });
+syncGeom(); syncSoft();
+const tipPreset = () => { for (const [k, v] of [["d", 120], ["l1", 112], ["l2", 81.5], ["b", 31.5], ["R", 15], ["th2max", 120], ["rTip", 60], ["lTip", 60], ["rTipEnd", 30]]) $(k).value = v; syncSoft(); };
+$("tipPreset").addEventListener("click", () => { tipPreset(); run(); });
+if ($("mode").value === "tip") tipPreset();
+$("mode").addEventListener("change", () => { syncMode(); run(); }); syncMode();
+const syncMethod = () => { const m = $("uMethod").value; document.querySelectorAll(".u-pre").forEach(e => e.hidden = m !== "pre"); document.querySelectorAll(".u-fb").forEach(e => e.hidden = m === "pre"); document.querySelectorAll(".u-fbonly").forEach(e => e.hidden = m !== "fourbar"); };
+syncMethod(); $("uMethod").addEventListener("change", () => { syncMethod(); if ($("mode").value === "usb") run(); });
+const syncA0 = () => { const a = +$("uAlpha0").value; $("uAlpha0Out").textContent = (a > 0 ? "+" : "") + a + "°"; }; syncA0();
+let usbTimer = null;
+$("uAlpha0").addEventListener("input", () => { syncA0(); clearTimeout(usbTimer); usbTimer = setTimeout(() => { if ($("mode").value === "usb") run(); }, 150); });
+document.querySelectorAll(".m-usb input[type=number]").forEach(el => el.addEventListener("change", () => { if ($("mode").value === "usb") run(); }));
+const workerSrc = $("core-src").textContent + `
+self.onmessage = e => { const P = e.data; P.onProgress = (k, n) => { if (k % 4 === 0) self.postMessage({ type: "p", k, n }); };
+  try { const r = plan(P); self.postMessage({ type: "done", frames: r.frames }); } catch (err) { self.postMessage({ type: "err", msg: String(err) }); } };`;
+let worker = null, P = null, F = [], cur = 0, playing = false, last = 0, acc = 0;
+
+function readP() {
+  const v = id => parseFloat($(id).value);
+  const p = { d: v("d"), l1: v("l1"), l2: v("l2"), b: v("b"), mtop: 11.25, hbot: 35.25, tweb: 4, R: v("R"), mu: v("mu"),
+    th1min: v("th1min"), th1max: v("th1max"), th2min: v("th2min"), th2max: v("th2max"), s0: 10, clr: 2, fcFrac: 0.85,
+    rStart: v("rStart"), rEnd: v("rEnd"), lStart: v("lStart"), lEnd: v("lEnd"), dorsal: $("dorsal").checked, dorsalA: v("dorsalA"),
+    knee: $("knee").checked, keepUp: true, upW: 15, N1: 120, N2: 160, custom: null,
+    geom: $("geom").value, Fc: v("Fc"), kc: v("kc"), soft: $("soft").checked, skin: $("skinOn").checked ? Math.max(0, v("skinT") || 0) : 0 };
+  if (p.geom !== "simple") Object.assign(p, STL_DIMS);
+  p.delta = p.soft ? Math.min(p.Fc / p.kc, 0.6 * p.R) : 0;
+  if ($("mode").value === "linear") {
+    // one continuous roll: right goes palm -> tip -> back while left goes back -> tip -> palm
+    const O = core.layout(p, core.finger(p, 0, 0, 0)), h = p.b / 2;
+    p.custom = { uR0: v("rStartL") - p.s0, uR1: O.D2 + (p.l2 - h - v("rDors")), uL0: O.D2 + (p.l2 - h - v("lDors")), uL1: v("lEndL") - p.s0 };
+    p.N1 = 260; p.dorsal = false;
+  }
+  if ($("mode").value === "tip") {
+    // object pinched between both distal palms -> right contact rolls over its fingertip deep onto its back; left rolls down its palm
+    const O = core.layout(p, core.finger(p, 0, 0, 0)), h = p.b / 2;
+    p.custom = { uR0: O.P2 + v("rTip"), uR1: O.D2 + (p.l2 - h - v("rTipEnd")), uL0: O.P2 + v("lTip"), uL1: 30 };
+    p.rStart = 40; p.lStart = v("lTip"); p.N1 = 260; p.dorsal = false; p.knee = false; p.clr = 3;
+  }
+  p.mode = $("mode").value;
+  if (p.mode === "usb") for (const k of ["uAlpha0", "uFins", "uDepth", "uSF", "uW", "uHous", "uMetal", "uClr", "uPostW", "sqL", "sqW", "sqSkin", "sqGripL", "sqGripR", "uPortX", "uPortY", "uPress"]) p[k] = v(k);
+  if (p.mode === "usb") { p.uMethod = $("uMethod").value; p.uPortAt = p.uMethod === "sketch" ? "start" : "zero"; }
+  return p;
+}
+function run() {
+  if (worker) worker.terminate();
+  clearTimeout(rerunTimer);
+  P = readP(); playing = false; $("play").textContent = "재생";
+  if (P.mode === "usb") {
+    worker = null;
+    try { F = P.uMethod === "pre" ? core.usbPrescribed(P) : core.usbPlan(P); } catch (err) { $("phase").textContent = "계산 실패: " + err; return; }
+    if (F[0].fail) { $("phase").textContent = F[0].fail; $("verdicts").innerHTML = `<span class="chip bad">${F[0].fail}</span>`; F = []; return; }
+    if (P.uMethod === "pre") { $("c1title").textContent = "손바닥 위 하우징 위치 s [mm] (변하면 미끄럼)"; $("c1legend").innerHTML = '<span><i class="sw" style="background:var(--left)"></i>왼손</span><span><i class="sw" style="background:var(--right)"></i>오른손</span><span>관절 2에서 하우징 중심까지 · 세로 점선 = 세우기 → 넣기</span>'; }
+    else if (P.uMethod === "sketch") { $("c1title").textContent = "걸린 모서리 이동 · 포트 면 파고듦 [mm]"; $("c1legend").innerHTML = '<span><i class="sw" style="background:var(--ink)"></i>걸린 모서리가 처음 자리에서 움직인 거리</span><span><i class="sw" style="background:var(--bad)"></i>플러그가 포트 면을 파고든 깊이</span>'; }
+    else { $("c1title").textContent = "플러그 앞끝 삽입 깊이 [mm]"; $("c1legend").innerHTML = '<span><i class="sw" style="background:var(--ink)"></i>포트 입구 아래로 들어간 깊이</span><span>세로 점선 = 맞추기 → 밀기</span>'; }
+    $("scrub").max = F.length - 1; cur = 0; $("scrub").value = 0; summarize(); draw(); charts(); playing = true; $("play").textContent = "일시정지";
+    return;
+  }
+  $("c1title").textContent = "누적 미끄럼 [mm]"; $("c1legend").innerHTML = '<span><i class="sw" style="background:var(--left)"></i>왼손 접촉</span><span><i class="sw" style="background:var(--right)"></i>오른손 접촉</span><span>세로 점선 = 단계 경계</span>';
+  $("run").disabled = true; $("phase").textContent = "계산 중…";
+  worker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: "text/javascript" })));
+  worker.onmessage = e => {
+    const m = e.data;
+    if (m.type === "p") { $("prog").style.width = (100 * m.k / m.n).toFixed(1) + "%"; return; }
+    $("run").disabled = false; $("prog").style.width = "0%";
+    if (m.type === "err") { $("phase").textContent = "계산 실패: " + m.msg; return; }
+    F = m.frames; let cs = [0, 0]; F.forEach(f => { cs[0] += Math.abs(f.slipL); cs[1] += Math.abs(f.slipR); f.cs = cs.slice(); f.tq = core.jointTorques(P, f.x, P.Fc); });
+    $("scrub").max = F.length - 1; cur = 0; $("scrub").value = 0; summarize(); draw(); charts(); playing = true; $("play").textContent = "일시정지";
+  };
+  worker.postMessage(P);
+}
+
+const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const fmt = (v, d = 1) => (Math.abs(v) < 0.05 && d === 1 ? 0 : v).toFixed(d);
+function descr(side, f) {
+  const st = core.evalState(P, f.x), g = side === 0 ? st.gL : st.gR, u = side === 0 ? f.uL : f.uR, [name, val, unit] = core.describe(P, g, u);
+  return unit.startsWith("°") ? `${name} ${fmt(val, 0)}${unit}` : `${name} · ${unit} ${fmt(val)} mm`;
+}
+function summarizePre() {
+  const out = [], ph = k => F.filter(f => f.phase === k), sp = F[0].slidePh;
+  for (const [k, name] of [[1, "세우기"], [2, "똑바로 넣기"]]) { const s = ph(k); const t = Math.max(...s.map(f => Math.max(...f.tq.map(Math.abs))));
+    out.push(`<span class="chip ${t < 1.5 ? "ok" : t < 4.1 ? "warn" : "bad"}"><b>${name}</b> 최대 토크 ${fmt(t, 2)} N·m</span>`); }
+  out.push(`<span class="chip ${Math.abs(sp[1][0]) + Math.abs(sp[1][1]) < 0.5 ? "ok" : "warn"}"><b>세우는 동안 손바닥 미끄럼</b> 왼 ${fmt(sp[1][0])} · 오 ${fmt(sp[1][1])} mm</span>`);
+  const s2 = ph(2), dq = s2.length ? Math.max(...[0, 1, 2, 3].map(j => Math.abs(s2[s2.length - 1].x[j] - s2[0].x[j]))) : 0;
+  out.push(`<span class="chip bad"><b>넣는 동안</b> 손가락 관절 변화 ${fmt(dq, 2)}° · 손바닥 위로 플러그가 ${fmt(sp[2][0])} mm 미끄러져 내려가야 함 → 손가락으로 밀 수 없음</span>`);
+  const issues = [...new Set(F.flatMap(f => f.why).filter(w => !/밀 수 없음/.test(w)))];
+  if (issues.length) { const f0 = F.find(f => f.why.some(w => issues.includes(w))); out.push(`<span class="chip bad">${f0.phase === 1 ? `기울기 ${fmt(f0.alpha)}°` : `깊이 ${fmt(f0.depth)} mm`}부터: ${issues.join(", ")}</span>`); }
+  $("verdicts").innerHTML = out.join("");
+}
+function summarizeSketch() {
+  const out = [], ph1 = F.filter(f => f.phase === 1), end = ph1[ph1.length - 1];
+  const t = Math.max(...ph1.map(f => Math.max(...f.tq.map(Math.abs))));
+  out.push(`<span class="chip ${t < 1.5 ? "ok" : t < 4.1 ? "warn" : "bad"}"><b>손가락 펴기</b> 최대 토크 ${fmt(t, 2)} N·m</span>`);
+  out.push(`<span class="chip bad"><b>0°까지 펴면</b> 걸린 모서리가 옆으로 ${fmt(Math.abs(end.cornerShift[0]))} mm, 포트 쪽으로 ${fmt(end.cornerShift[1])} mm 움직여야 함</span>`);
+  const hit = ph1.find(f => f.pen > 0.5); if (hit) out.push(`<span class="chip bad">기울기 ${fmt(hit.alpha)}°(${fmt(P.uAlpha0 - hit.alpha)}°만 펴도)에서 플러그가 포트 면을 0.5 mm 넘게 파고듦</span>`);
+  const issues = [...new Set(F.flatMap(f => f.why).filter(w => !/포트 면|끼임|입구/.test(w)))];
+  if (issues.length) { const f0 = F.find(f => f.why.some(w => issues.includes(w))); out.push(`<span class="chip warn">기울기 ${fmt(f0.alpha)}°부터: ${issues.join(", ")}</span>`); }
+  out.push(`<span class="chip">포트 입구 (시작 자세에 맞춰 자동) x ${fmt(F[0].port[0])}, J1 아래 ${fmt(F[0].port[1])} mm</span>`);
+  $("verdicts").innerHTML = out.join("");
+}
+function summarizeUSB() {
+  if (P.uMethod === "pre") return summarizePre();
+  if (P.uMethod === "sketch") return summarizeSketch();
+  const out = [], ph = k => F.filter(f => f.phase === k), jam = F[0].jam, bad = F[0].firstBad;
+  for (const [k, name] of [[1, "기울여 맞추기"], [2, "쥐고 밀기"]]) {
+    const s = ph(k); if (!s.length) continue;
+    const t = Math.max(...s.map(f => Math.max(...f.tq.map(Math.abs))));
+    out.push(`<span class="chip ${t < 1.5 ? "ok" : t < 4.1 ? "warn" : "bad"}"><b>${name}</b> 최대 토크 ${fmt(t, 2)} N·m</span>`);
+  }
+  const dmax = Math.max(0, ...ph(2).map(f => f.depth)), pushed = ph(2).filter(f => f.depth > 0.01);
+  const st0 = F[0].stop, reason = jam ? `깊이 ${fmt(jam.depth, 2)} mm, 기울기 ${fmt(jam.alpha)}°에서 포트 안에서 끼임` : st0 === "deadend" ? "여기가 이 경로의 가장 낮은 점이라 더 밀면 플러그가 도로 올라옴" : st0 === "closure" ? "손가락이 이 경로를 더 따라갈 수 없음" : "";
+  out.push(`<span class="chip ${dmax >= P.uDepth - 0.01 ? "ok" : "bad"}"><b>들어간 깊이</b> ${fmt(dmax, 2)} / ${fmt(P.uDepth)} mm${reason ? " · " + reason : ""}</span>`);
+  if (pushed.length > 1 && pushed[pushed.length - 1].depth - pushed[0].depth > 0.05) { const r = Math.abs(pushed[pushed.length - 1].alpha - pushed[0].alpha) / Math.max(1e-6, pushed[pushed.length - 1].depth - pushed[0].depth); out.push(`<span class="chip warn">밀 때 플러그가 ${fmt(r)}°/mm씩 돎</span>`); }
+  const issues = [...new Set(F.flatMap(f => f.why).filter(w => !/끼임|입구 밖/.test(w)))];
+  if (issues.length) { const f0 = F.find(f => f.why.some(w => issues.includes(w))); out.push(`<span class="chip bad">${f0.phase === 1 ? `기울기 ${fmt(f0.alpha)}°` : `깊이 ${fmt(f0.depth, 2)} mm`}부터: ${issues.join(", ")}</span>`); }
+  out.push(`<span class="chip">포트 입구 (자동) x ${fmt(F[0].port[0])}, J1 아래 ${fmt(F[0].port[1])} mm</span>`);
+  $("verdicts").innerHTML = out.join("");
+}
+function summarize() {
+  if (P.mode === "usb") return summarizeUSB();
+  const out = [], ph = k => F.filter(f => f.phase === k), T = F[0].targets, stop = F[0].stop;
+  for (const k of [1, 2]) {
+    const s = ph(k), name = P.custom ? ($("mode").value === "tip" ? "손끝 사이 → 손등" : "한 번에 굴리기") : k === 1 ? "1단계 손바닥 굴리기" : "2단계 손등으로";
+    if (!s.length) { if (k === 2 && P.dorsal) out.push(`<span class="chip bad"><b>${name}</b> 시작 못 함</span>`); continue; }
+    const sl = [s.reduce((a, f) => a + Math.abs(f.slipL), 0), s.reduce((a, f) => a + Math.abs(f.slipR), 0)];
+    const fr = Math.max(...s.map(f => Math.max(f.fe.eL, f.fe.eR)));
+    const pure = sl[0] + sl[1] < 0.5;
+    out.push(`<span class="chip ${pure ? "ok" : "warn"}"><b>${name}</b> ${pure ? "미끄럼 없이 구름" : `미끄럼 왼손 ${fmt(sl[0])} · 오른손 ${fmt(sl[1])} mm`}</span>`);
+    if (fr > 1.5) out.push(`<span class="chip warn">${name}: 마찰 원뿔 초과 최대 ${fmt(fr, 0)}°</span>`);
+    const last = s[s.length - 1], goal = k === 1 ? T.uR1 : T.uR2;
+    if (Math.abs(last.uR - goal) > 3) out.push(`<span class="chip bad">${name}: 오른손 ${descr(1, last)}까지 진행</span>`);
+    if (stop && stop.phase === k) out.push(`<span class="chip bad">${name}: 멈춤 · ${stop.why}</span>`);
+  }
+  if (P.dorsal) {
+    const need = T.uR2 - T.uR0, avail = T.uL0 + P.R * 2 * Math.atan(P.mu);
+    out.push(`<span class="chip ${need <= avail ? "ok" : "warn"}">순수 구름 예산: 오른손 이동 ${fmt(need, 0)} mm · 왼손 여유 약 ${fmt(avail, 0)} mm</span>`);
+  }
+  const tq = Math.max(...F.map(f => Math.max(...f.tq.map(Math.abs))));
+  out.push(`<span class="chip ${tq < 1.5 ? "ok" : tq < 4.1 ? "warn" : "bad"}">최대 관절 토크 ${fmt(tq, 2)} N·m · 접촉력 ${fmt(P.Fc)} N${P.soft ? ` · 눌림 ${fmt(P.delta, 2)} mm` : ""}</span>`);
+  $("verdicts").innerHTML = out.join("");
+}
+
+// ---------- drawing ----------
+const VIEW = { x0: -150, x1: 150, y0: -90, y1: 230 };
+function fitCanvas(c) {
+  const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = Math.max(200, Math.round(r.width * dpr)), h = Math.round(w / (c.id === "scene" ? 1.15 : r.width / Math.max(r.height, 1)));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  return dpr;
+}
+function draw() {
+  const c = $("scene"), dpr = fitCanvas(c), ctx = c.getContext("2d"), W = c.width, H = c.height;
+  const s = Math.min(W / (VIEW.x1 - VIEW.x0), H / (VIEW.y1 - VIEW.y0)), ox = W / 2 - s * (VIEW.x0 + VIEW.x1) / 2, oy = H / 2 + s * (VIEW.y0 + VIEW.y1) / 2;
+  const X = p => [ox + s * p[0], oy - s * p[1]];
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = css("--sheet"); ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+  for (let x = -140; x <= 140; x += 10) { const [a] = X([x, 0]); ctx.beginPath(); ctx.moveTo(a, 0); ctx.lineTo(a, H); ctx.stroke(); }
+  for (let y = -80; y <= 200; y += 10) { const [, b] = X([0, y]); ctx.beginPath(); ctx.moveTo(0, b); ctx.lineTo(W, b); ctx.stroke(); }
+  ctx.fillStyle = css("--muted"); ctx.font = `${11 * dpr}px ${css("--f-num")}`; ctx.fillText("격자 10 mm", 8 * dpr, H - 8 * dpr);
+  if (!P) return;
+  for (const B of core.obstacles(P)) {
+    if (B.poly) { ctx.fillStyle = css("--hw-fill"); ctx.strokeStyle = css("--hw"); ctx.lineWidth = 1 * dpr; ctx.beginPath(); B.poly.forEach((p, i) => { const [a, b] = X(p); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }
+    const [a, b] = X([B.x0, B.y1]), [e, d] = X([B.x1, B.y0]);
+    ctx.fillStyle = css("--hw-fill"); ctx.strokeStyle = css("--hw"); ctx.lineWidth = 1 * dpr; ctx.fillRect(a, b, e - a, d - b); ctx.strokeRect(a, b, e - a, d - b);
+  }
+  ctx.fillStyle = css("--muted"); ctx.font = `${11 * dpr}px ${css("--f-ui")}`;
+  const lab = (t, p) => { const [a, b] = X(p); ctx.fillText(t, a, b); };
+  if (P.geom === "simple") { lab("센서 A", [-P.d / 2 - 37, -40]); lab("센서 B (+23 mm)", [P.d / 2 - 37, -63]); }
+  else { lab("센서 (STL)", [-P.d / 2 - 30, -64]); lab("센서 (STL)", [P.d / 2 - 30, -64]); }
+  if (!F.length) return;
+  if (P.mode === "usb") return drawUSB(ctx, X, s, dpr);
+  const f = F[cur], st = core.evalState(P, f.x);
+  // object trace
+  ctx.lineWidth = 1.2 * dpr; ctx.setLineDash([2 * dpr, 3 * dpr]); ctx.strokeStyle = css("--muted"); ctx.beginPath();
+  F.forEach((g, i) => { const [a, b] = X([g.x[4], g.x[5]]); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = css("--obj"); ctx.beginPath();
+  F.slice(0, cur + 1).forEach((g, i) => { const [a, b] = X([g.x[4], g.x[5]]); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.stroke();
+  for (const [g, col, fill] of [[st.gL, css("--left"), css("--left-fill")], [st.gR, css("--right"), css("--right-fill")]]) drawFinger(ctx, X, s, dpr, g, col, fill);
+  drawJointAngles(ctx, X, s, dpr, st.gL, f.x[0], f.x[1], 0); drawJointAngles(ctx, X, s, dpr, st.gR, f.x[2], f.x[3], 1);
+  // object
+  const [pc, pr] = X(st.p);
+  ctx.fillStyle = css("--obj-fill"); ctx.strokeStyle = css("--obj"); ctx.lineWidth = 1.5 * dpr;
+  ctx.beginPath(); ctx.arc(pc, pr, s * P.R, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 1.2 * dpr;
+  for (const k of [0, Math.PI / 2]) { const a = st.phi + k; ctx.beginPath(); ctx.moveTo(pc - s * P.R * Math.cos(a), pr + s * P.R * Math.sin(a)); ctx.lineTo(pc + s * P.R * Math.cos(a), pr - s * P.R * Math.sin(a)); ctx.stroke(); }
+  ctx.fillStyle = css("--obj"); ctx.beginPath(); ctx.arc(pc + s * P.R * 0.7 * Math.cos(st.phi), pr - s * P.R * 0.7 * Math.sin(st.phi), 3 * dpr, 0, 7); ctx.fill();
+  // friction cones + chord
+  const lim = Math.atan(P.mu), inCone = f.fe.eL <= 0.5 && f.fe.eR <= 0.5;
+  for (const [cc, col] of [[st.cL, css("--left")], [st.cR, css("--right")]]) {
+    const base = Math.atan2(cc.nrm[1], cc.nrm[0]), L = 22, [a, b] = X(cc.cp);
+    ctx.fillStyle = col; ctx.globalAlpha = 0.16; ctx.beginPath(); ctx.moveTo(a, b);
+    for (let t = -lim; t <= lim + 1e-9; t += lim / 8) { const q = [cc.cp[0] + L * Math.cos(base + t), cc.cp[1] + L * Math.sin(base + t)]; const [qa, qb] = X(q); ctx.lineTo(qa, qb); }
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  { const [a, b] = X(st.cL.cp), [e, d] = X(st.cR.cp); ctx.strokeStyle = inCone ? css("--ok") : css("--bad"); ctx.lineWidth = 1.5 * dpr; ctx.setLineDash([5 * dpr, 4 * dpr]);
+    ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(e, d); ctx.stroke(); ctx.setLineDash([]); }
+  if (P.delta > 0) for (const cc of [st.cL, st.cR]) {
+    const a = Math.sqrt(Math.max(0, 2 * P.R * P.delta - P.delta * P.delta)), ang = Math.asin(Math.min(1, a / P.R)), base = Math.atan2(-cc.nrm[1], -cc.nrm[0]);
+    ctx.strokeStyle = css("--warn"); ctx.lineWidth = 4 * dpr; ctx.beginPath();
+    for (let t = -ang; t <= ang + 1e-9; t += ang / 10) { const q = add2(st.p, [P.R * Math.cos(base + t), P.R * Math.sin(base + t)]), [qa, qb] = X(q); t === -ang ? ctx.moveTo(qa, qb) : ctx.lineTo(qa, qb); }
+    ctx.stroke();
+  }
+  for (const [cc, slip] of [[st.cL, f.slipL], [st.cR, f.slipR]]) {
+    const [a, b] = X(cc.cp), moving = Math.abs(slip) > 0.02;
+    ctx.fillStyle = moving ? css("--warn") : css("--ink"); ctx.beginPath(); ctx.arc(a, b, (moving ? 5 : 3.5) * dpr, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = css("--left"); ctx.font = `600 ${12 * dpr}px ${css("--f-ui")}`; { const [a, b] = X([-P.d / 2 - 30, 8]); ctx.fillText("왼손", a, b); }
+  ctx.fillStyle = css("--right"); { const [a, b] = X([P.d / 2 + 12, 8]); ctx.fillText("오른손", a, b); }
+  panel();
+}
+function drawUSB(ctx, X, s, dpr) {
+  const f = F[cur], poly = (pts, fill, stroke, lw) => { ctx.beginPath(); pts.forEach((p, i) => { const [a, b] = X(p); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw * dpr; ctx.stroke(); } };
+  const [px, py] = F[0].port, sl = F[0].slot;
+  poly(F[0].post, css("--hw-fill"), css("--hw"), 1);
+  ctx.strokeStyle = css("--bad"); ctx.lineWidth = 1.5 * dpr;
+  for (const sx of [-sl, sl]) { const [a, b] = X([px + sx, py]), [e, d] = X([px + sx, py + P.uDepth + 2]); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(e, d); ctx.stroke(); }
+  ctx.fillStyle = css("--muted"); ctx.font = `${11 * dpr}px ${css("--f-ui")}`; { const [a, b] = X([px + P.uPostW / 2 + 3, py + 10]); ctx.fillText("포트", a, b); }
+  // square fingers: STL link 1 + box link 2 with its skin
+  for (const [side, col, fill] of [[0, css("--left"), css("--left-fill")], [1, css("--right"), css("--right-fill")]]) {
+    const g = core.usbFinger(P, side, f.x[side * 2], f.x[side * 2 + 1]);
+    for (const o of [...g.polys].sort((a, b) => (b.strip ? 1 : 0) - (a.strip ? 1 : 0))) {
+      const [org, e, n] = o.link === 1 ? [g.a1, g.e1, g.n1] : [g.a2, g.e2, g.n2], W_ = q => [org[0] + e[0] * q[0] + n[0] * q[1], org[1] + e[1] * q[0] + n[1] * q[1]];
+      if (o.strip) { poly(o.pts.map(W_), css("--skin"), css("--skin-line"), 1.2); continue; }
+      if (o.round) { ctx.lineJoin = "round"; poly(o.pts.map(W_), null, col, 2 * o.round * s / dpr + 3); poly(o.pts.map(W_), fill, fill, Math.max(0, 2 * o.round * s / dpr - 3)); ctx.lineJoin = "miter"; }
+      else poly(o.pts.map(W_), fill, col, 2.5);
+      if (o.link === 2) poly(g.skin.map(W_), css("--warn"), null, 0);
+    }
+    ctx.fillStyle = css("--sheet"); ctx.strokeStyle = col; ctx.lineWidth = 1.5 * dpr;
+    for (const p of [g.a1, g.a2]) { const [a, b] = X(p); ctx.beginPath(); ctx.arc(a, b, 4.5 * dpr, 0, 7); ctx.fill(); ctx.stroke(); }
+  }
+  for (const side of [0, 1]) drawJointAngles(ctx, X, s, dpr, core.usbFinger(P, side, f.x[side * 2], f.x[side * 2 + 1]), f.x[side * 2], f.x[side * 2 + 1], side);
+  poly(f.plug, css("--obj"), null, 0); poly(f.metal, css("--obj-fill"), css("--obj"), 1.2);
+  const arrow = (p, v, col) => { const q = add2(p, v.map(c => c * 1.2)), [a, b] = X(p), [e, d] = X(q); ctx.strokeStyle = col; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(e, d); ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(e, d, 2.5 * dpr, 0, 7); ctx.fill(); };
+  arrow(f.cL, [f.n[0] * f.N + f.u[0] * f.T[0], f.n[1] * f.N + f.u[1] * f.T[0]], css("--left"));
+  arrow(f.cR, [-f.n[0] * f.N + f.u[0] * f.T[1], -f.n[1] * f.N + f.u[1] * f.T[1]], css("--right"));
+  if (f.Fext > 0) arrow(f.corner || f.tc, f.u.map(v => -v * f.Fext), css("--bad"));
+  if (f.corner) { const [a, b] = X(f.corner); ctx.strokeStyle = css("--warn"); ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(a, b, 5 * dpr, 0, 7); ctx.stroke(); }
+  if (f.why.length) { ctx.fillStyle = css("--bad"); ctx.font = `600 ${12 * dpr}px ${css("--f-ui")}`; const [a, b] = X([-145, 224]); ctx.fillText(f.why.join(" · "), a, b); }
+  ctx.fillStyle = css("--left"); ctx.font = `600 ${12 * dpr}px ${css("--f-ui")}`; { const [a, b] = X([-P.d / 2 - 30, 8]); ctx.fillText("왼손", a, b); }
+  ctx.fillStyle = css("--right"); { const [a, b] = X([P.d / 2 + 12, 8]); ctx.fillText("오른손", a, b); }
+  panel();
+}
+// theta1: from the base's zero direction (+y) to link 1; theta2: from the link-1 extension to link 2. Same colours as the charts.
+function drawJointAngles(ctx, X, s, dpr, g, t1, t2, side) {
+  const sa = v => Math.atan2(-v[1], v[0]), norm = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a; };
+  const marks = [[g.a1, [0, 1], g.e1, t1, side ? "--j1R" : "--j1L", "θ₁", 22], [g.a2, g.e1, g.e2, t2, side ? "--j2R" : "--j2L", "θ₂", 17]];
+  for (const [o, ref, dir, val, cv, name, r] of marks) {
+    const col = css(cv), [cx, cy] = X(o), R = r * s, a0 = sa(ref), d = norm(sa(dir) - a0);
+    ctx.strokeStyle = col; ctx.lineWidth = 1.3 * dpr; ctx.setLineDash([4 * dpr, 3 * dpr]);
+    const [rx, ry] = X([o[0] + ref[0] * (r + 9), o[1] + ref[1] * (r + 9)]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(rx, ry); ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 2.4 * dpr; ctx.beginPath(); ctx.arc(cx, cy, R, a0, a0 + d, d < 0); ctx.stroke();
+    if (Math.abs(d) > 0.06) { const ae = a0 + d, tx = cx + R * Math.cos(ae), ty = cy + R * Math.sin(ae), tg = d > 0 ? ae + Math.PI / 2 : ae - Math.PI / 2, k = 6 * dpr;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx - k * Math.cos(tg - 0.45), ty - k * Math.sin(tg - 0.45)); ctx.lineTo(tx - k * Math.cos(tg + 0.45), ty - k * Math.sin(tg + 0.45)); ctx.closePath(); ctx.fill(); }
+    const am = a0 + d / 2, lr = R + 13 * dpr, txt = `${name} ${fmt(val, 0)}°`;
+    ctx.font = `600 ${11.5 * dpr}px ${css("--f-ui")}`; const tw = ctx.measureText(txt).width, lx = cx + lr * Math.cos(am) - tw / 2, ly = cy + lr * Math.sin(am) + 4 * dpr;
+    ctx.fillStyle = css("--sheet"); ctx.globalAlpha = 0.85; ctx.fillRect(lx - 3 * dpr, ly - 11 * dpr, tw + 6 * dpr, 15 * dpr); ctx.globalAlpha = 1;
+    ctx.fillStyle = col; ctx.fillText(txt, lx, ly);
+  }
+}
+function drawFinger(ctx, X, s, dpr, g, col, fill) {
+  if (g.polys) {
+    ctx.lineJoin = "round";
+    const pass = (o, r, line, body, lw) => {
+      const [org, e, n] = o.link === 1 ? [g.a1, g.e1, g.n1] : [g.a2, g.e2, g.n2];
+      const pp = () => { ctx.beginPath(); o.pts.forEach((q, i) => { const w = [org[0] + e[0] * q[0] + n[0] * q[1], org[1] + e[1] * q[0] + n[1] * q[1]], [a, b] = X(w); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath(); };
+      // stored outline is inset by the rounding radius: a stroke of width 2r restores the true outline with round corners
+      pp(); ctx.strokeStyle = line; ctx.lineWidth = 2 * r * s + lw * dpr; ctx.stroke();
+      pp(); ctx.strokeStyle = body; ctx.lineWidth = Math.max(0, 2 * r * s - lw * dpr); ctx.stroke(); ctx.fillStyle = body; ctx.fill();
+    };
+    for (const o of g.polys) if (o.strip) pass(o, o.round || 0, css("--skin-line"), css("--skin"), 1.6);
+    for (const o of g.polys) if (!o.strip) pass(o, o.round || 0, col, fill, 3);
+    ctx.lineJoin = "miter";
+    ctx.fillStyle = css("--sheet"); ctx.strokeStyle = col; ctx.lineWidth = 1.5 * dpr;
+    for (const p of [g.a1, g.a2]) { const [a, b] = X(p); ctx.beginPath(); ctx.arc(a, b, 4.5 * dpr, 0, 7); ctx.fill(); ctx.stroke(); }
+    return;
+  }
+  const P_ = P, h = g.h, path = sh => {
+    ctx.beginPath();
+    if (sh.k === "circ") { const [a, b] = X(sh.c); ctx.arc(a, b, s * sh.r, 0, 7); return; }
+    const pts = [[sh.a0, sh.h], [sh.a1, sh.h], [sh.a1, -sh.h], [sh.a0, -sh.h]].map(([u, v]) => [sh.o[0] + sh.e[0] * u + sh.n[0] * v, sh.o[1] + sh.e[1] * u + sh.n[1] * v]);
+    pts.forEach((p, i) => { const [a, b] = X(p); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath();
+  };
+  ctx.strokeStyle = col; ctx.lineWidth = 3 * dpr; g.shapes.forEach(sh => { path(sh); ctx.stroke(); });
+  ctx.fillStyle = fill; g.shapes.forEach(sh => { path(sh); ctx.fill(); });
+  // solid part of link 1 (motor 1 + web); the rest of link 1 is the open U-bracket around motor 2
+  const solid = { k: "rect", o: g.a1, e: g.e1, n: g.n1, a0: -P_.mtop, a1: P_.hbot + P_.tweb, h };
+  ctx.globalAlpha = 0.35; ctx.fillStyle = col; path(solid); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.fillStyle = css("--sheet"); ctx.strokeStyle = col; ctx.lineWidth = 1.5 * dpr;
+  for (const p of [g.a1, g.a2]) { const [a, b] = X(p); ctx.beginPath(); ctx.arc(a, b, 4.5 * dpr, 0, 7); ctx.fill(); ctx.stroke(); }
+}
+function panelUSB() {
+  const f = F[cur], names = P.uMethod === "sketch" ? ["", "걸친 상태에서 쥔 채 손가락 펴기", "더 펴기 (0° 지나서)"] : P.uMethod === "pre" ? ["", "1 · 모서리를 입구에 건 채 세우기", "2 · 똑바로 밀어 넣기"] : ["", "1 · 쥔 채 기울기를 0°로 맞추기", "2 · 쥔 채 밀기 (4절 링크 경로)"];
+  $("phase").innerHTML = `${names[f.phase]} <span class="num" style="color:var(--muted);font-weight:400">단계 ${cur}/${F.length - 1} · t ${fmt(cur * stepDt(), 2)} s</span>`;
+  $("state").innerHTML = `
+    <tr><th>플러그 기울기 · 깊이</th><td class="num">${fmt(f.alpha, 2)}° · ${fmt(f.depth, 2)} mm</td></tr>
+    <tr><th>관절각 θ₁ / θ₂</th><td class="num"><span style="color:var(--j1L)">${fmt(f.x[0])}°</span> / <span style="color:var(--j2L)">${fmt(f.x[1])}°</span> &nbsp; <span style="color:var(--j1R)">${fmt(f.x[2])}°</span> / <span style="color:var(--j2R)">${fmt(f.x[3])}°</span></td></tr>
+    ${f.qd ? `<tr><th>관절 속도 θ̇₁ / θ̇₂</th><td class="num"><span style="color:var(--j1L)">${fmt(f.qd[0], 0)}</span> / <span style="color:var(--j2L)">${fmt(f.qd[1], 0)}</span> &nbsp; <span style="color:var(--j1R)">${fmt(f.qd[2], 0)}</span> / <span style="color:var(--j2R)">${fmt(f.qd[3], 0)}</span> °/s</td></tr>` : ""}
+    <tr><th>손바닥이 누르는 힘 N</th><td class="num">${fmt(f.N)} N (미끄럼 방지에 필요 ${fmt(f.need)} N)</td></tr>
+    <tr><th>손바닥 전단력 왼 / 오</th><td class="num">${fmt(f.T[0], 2)} / ${fmt(f.T[1], 2)} N</td></tr>
+    ${f.cornerShift && P.uMethod === "sketch" ? `<tr><th>걸린 모서리 이동 · 파고듦</th><td class="num">옆 ${fmt(f.cornerShift[0])} · 아래 ${fmt(f.cornerShift[1])} mm · 포트 면 ${fmt(f.pen, 2)} mm</td></tr>` : ""}
+    ${f.S ? `<tr><th>손바닥 위 하우징 위치 s</th><td class="num"><span style="color:var(--left)">${fmt(f.S[0])}</span> / <span style="color:var(--right)">${fmt(f.S[1])}</span> mm (관절 2에서)</td></tr>` : ""}
+    <tr><th>포트가 미는 힘</th><td class="num">${f.Fext > 0 ? fmt(f.Fext) + " N" : "없음"}</td></tr>
+    <tr><th>표피 눌림 δ</th><td class="num">${fmt(f.delta, 2)} mm</td></tr>
+    <tr><th>관절 토크 τ₁ / τ₂ [N·m]</th><td class="num"><span style="color:var(--left)">${fmt(f.tq[0], 2)} / ${fmt(f.tq[1], 2)}</span> &nbsp; <span style="color:var(--right)">${fmt(f.tq[2], 2)} / ${fmt(f.tq[3], 2)}</span></td></tr>
+    <tr><th>손가락 사이 최소 간격</th><td class="num">${f.minClr > 10 ? "10 mm 이상" : fmt(f.minClr) + " mm"}</td></tr>
+    <tr><th>문제</th><td style="color:${f.why.length ? "var(--bad)" : "var(--ok)"}">${f.why.length ? [...new Set(f.why)].join(", ") : "없음"}</td></tr>`;
+  markCharts();
+}
+function panel() {
+  if (P.mode === "usb") return panelUSB();
+  const f = F[cur], names = P.custom ? ["초기 파지", $("mode").value === "tip" ? "손끝 사이 → 오른손 손등 깊숙이" : "한 번에 굴리기 · 손바닥 → 손끝 → 손등", ""] : ["초기 파지", "1단계 · 손바닥 굴리기", "2단계 · 손등으로"];
+  $("phase").innerHTML = `${names[f.phase]} <span class="num" style="color:var(--muted);font-weight:400">단계 ${cur}/${F.length - 1} · t ${fmt(cur * stepDt(), 2)} s</span>`;
+  const lim = f.fe.lim, rel = { "": "", L: " · 왼손 미끄럼 허용", R: " · 오른손 미끄럼 허용", LR: " · 양쪽 미끄럼 허용" }[f.relaxed];
+  $("state").innerHTML = `
+    <tr><th>왼손 접촉</th><td class="L">${descr(0, f)}</td></tr>
+    <tr><th>오른손 접촉</th><td class="R">${descr(1, f)}</td></tr>
+    <tr><th>관절각 θ₁ / θ₂</th><td class="num"><span style="color:var(--j1L)">${fmt(f.x[0])}°</span> / <span style="color:var(--j2L)">${fmt(f.x[1])}°</span> &nbsp; <span style="color:var(--j1R)">${fmt(f.x[2])}°</span> / <span style="color:var(--j2R)">${fmt(f.x[3])}°</span></td></tr>
+    ${f.qd ? `<tr><th>관절 속도 θ̇₁ / θ̇₂</th><td class="num"><span style="color:var(--j1L)">${fmt(f.qd[0], 0)}</span> / <span style="color:var(--j2L)">${fmt(f.qd[1], 0)}</span> &nbsp; <span style="color:var(--j1R)">${fmt(f.qd[2], 0)}</span> / <span style="color:var(--j2R)">${fmt(f.qd[3], 0)}</span> °/s</td></tr>` : ""}
+    <tr><th>물체 중심 · 회전</th><td class="num">(${fmt(f.x[4])}, ${fmt(f.x[5])}) mm · ${fmt(f.x[6], 0)}°</td></tr>
+    <tr><th>이번 프레임 미끄럼</th><td class="num">${fmt(f.slipL, 2)} / ${fmt(f.slipR, 2)} mm${rel}</td></tr>
+    <tr><th>누적 미끄럼</th><td class="num">${fmt(f.cs[0])} / ${fmt(f.cs[1])} mm</td></tr>
+    <tr><th>마찰 각도 (한계 ${fmt(lim, 0)}°)</th><td class="num" style="color:${Math.max(f.fe.eL, f.fe.eR) > 0.5 ? "var(--bad)" : "inherit"}">${fmt(f.fe.aL, 0)}° / ${fmt(f.fe.aR, 0)}°</td></tr>
+    <tr><th>손가락 사이 최소 간격</th><td class="num">${f.minClr > 10 ? "10 mm 이상" : fmt(f.minClr) + " mm"}</td></tr>
+    <tr><th>접촉력 · 눌림</th><td class="num">${fmt(P.Fc)} N · δ ${fmt(P.delta, 2)} mm · 폭 ${fmt(2 * Math.sqrt(Math.max(0, 2 * P.R * P.delta - P.delta ** 2)))} mm</td></tr>
+    <tr><th>관절 토크 τ₁ / τ₂ [N·m]</th><td class="num"><span style="color:var(--left)">${fmt(f.tq[0], 2)} / ${fmt(f.tq[1], 2)}</span> &nbsp; <span style="color:var(--right)">${fmt(f.tq[2], 2)} / ${fmt(f.tq[3], 2)}</span></td></tr>`;
+  markCharts();
+}
+let chartCache = {};
+function stepDt() { return Math.max(0.05, parseFloat($("velT").value) || 5) / Math.max(1, F.length - 1); }
+function jointVel() {
+  const T = Math.max(0.05, parseFloat($("velT").value) || 5), dt = T / Math.max(1, F.length - 1), n = F.length;
+  F.forEach((f, i) => { const a = F[Math.max(0, i - 1)], b = F[Math.min(n - 1, i + 1)], k = (Math.min(n - 1, i + 1) - Math.max(0, i - 1)) * dt;
+    f.qd = [0, 1, 2, 3].map(j => k > 0 ? (b.x[j] - a.x[j]) / k : 0); });
+  const mx = Math.max(...F.flatMap(f => f.qd.map(Math.abs)));
+  $("velNote").textContent = `· 최대 ${fmt(mx, 0)} °/s (프레임당 ${fmt(dt * 1000, 0)} ms) · XM430-W350 무부하 최대 약 276 °/s (46 rpm, 12 V)`;
+  $("velNote").style.color = mx > 276 ? css("--bad") : "";
+}
+function charts() {
+  jointVel();
+  for (const [id, series, lo, hi] of [
+    ["cSlip", P.mode === "usb" ? (P.uMethod === "pre" ? [[F.map(f => f.S[0]), "--left", 1], [F.map(f => f.S[1]), "--right", 1]] : P.uMethod === "sketch" ? [[F.map(f => Math.hypot(...f.cornerShift)), "--ink", 1], [F.map(f => f.pen), "--bad", 1]] : [[F.map(f => f.depth), "--ink", 1]]) : [[F.map(f => f.cs[0]), "--left", 1], [F.map(f => f.cs[1]), "--right", 1]], 0, null],
+    ["cAng", [[F.map(f => f.x[0]), "--j1L", 1, 0], [F.map(f => f.x[1]), "--j2L", 1, 1], [F.map(f => f.x[2]), "--j1R", 1, 0], [F.map(f => f.x[3]), "--j2R", 1, 1]], null, null],
+    ["cVel", [[F.map(f => f.qd[0]), "--j1L", 1, 0], [F.map(f => f.qd[1]), "--j2L", 1, 1], [F.map(f => f.qd[2]), "--j1R", 1, 0], [F.map(f => f.qd[3]), "--j2R", 1, 1]], null, null],
+    ["cTq", [[F.map(f => f.tq[0]), "--j1L", 1, 0], [F.map(f => f.tq[1]), "--j2L", 1, 1], [F.map(f => f.tq[2]), "--j1R", 1, 0], [F.map(f => f.tq[3]), "--j2R", 1, 1]], null, null]]) {
+    const c = $(id), dpr = fitCanvas(c), ctx = c.getContext("2d"), W = c.width, H = c.height, pad = { l: 42 * dpr, r: 10 * dpr, t: 14 * dpr, b: 34 * dpr };
+    const all = series.flatMap(s => s[0]).filter(Number.isFinite).sort((a, b) => a - b), q = p => all[Math.min(all.length - 1, Math.max(0, Math.round(p * (all.length - 1))))];
+    let mn = lo ?? all[0], mx = hi ?? all[all.length - 1], clipped = null;
+    // a few spikes (e.g. a branch jump in the last frames) should not flatten the rest of the plot
+    { const a = q(0.01), b = q(0.99), core_ = Math.max(b - a, 1e-6); if (lo === null && hi === null && (mx - mn) > 3 * core_) { clipped = [mn, mx]; mn = a - 0.25 * core_; mx = b + 0.25 * core_; } }
+    if (mx - mn < 1) mx = mn + 1; const span = mx - mn; mn -= span * 0.05; mx += span * 0.05; if (lo === 0) mn = 0;
+    const xs = i => pad.l + (W - pad.l - pad.r) * i / (F.length - 1), ys = v => H - pad.b - (H - pad.t - pad.b) * (v - mn) / (mx - mn);
+    ctx.clearRect(0, 0, W, H); ctx.font = `${10 * dpr}px ${css("--f-num")}`; ctx.fillStyle = css("--muted"); ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+    const step = niceStep((mx - mn) / 4);
+    if (id === "cTq") { $("tqNote").textContent = P.mode === "usb" ? `· 삽입력 ${fmt(P.uFins)} N 기준, XM430-W350 정지 토크 4.1 N·m` : `· 접촉력 ${fmt(P.Fc)} N 기준, XM430-W350 정지 토크 4.1 N·m`; }
+    for (let v = Math.ceil(mn / step) * step; v <= mx; v += step) { ctx.beginPath(); ctx.moveTo(pad.l, ys(v)); ctx.lineTo(W - pad.r, ys(v)); ctx.stroke(); ctx.fillText(fmt(v, step < 0.1 ? 2 : step < 1 ? 1 : 0), 2 * dpr, ys(v) + 3 * dpr); }
+    { const dt = stepDt(), T = dt * (F.length - 1), ts = niceStep(T / 6); ctx.textAlign = "center";
+      for (let t = 0; t <= T + 1e-9; t += ts) { const x = xs(t / dt); ctx.strokeStyle = css("--grid"); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke(); ctx.fillStyle = css("--muted"); ctx.fillText(fmt(t, ts < 0.1 ? 2 : ts < 1 ? 1 : 0), x, H - pad.b + 13 * dpr); }
+      ctx.fillText("시간 [s]", (pad.l + W - pad.r) / 2, H - 4 * dpr); ctx.textAlign = "left"; }
+    ctx.setLineDash([3 * dpr, 3 * dpr]); ctx.strokeStyle = css("--muted");
+    F.forEach((f, i) => { if (i && f.phase !== F[i - 1].phase) { ctx.beginPath(); ctx.moveTo(xs(i), pad.t); ctx.lineTo(xs(i), H - pad.b); ctx.stroke(); } }); ctx.setLineDash([]);
+    if (mn < 0 && mx > 0) { ctx.strokeStyle = css("--muted"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pad.l, ys(0)); ctx.lineTo(W - pad.r, ys(0)); ctx.stroke(); }
+    ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, W - pad.l - pad.r, H - pad.t - pad.b); ctx.clip();
+    for (const [vals, col, a, dash] of series) { ctx.strokeStyle = css(col); ctx.globalAlpha = a; ctx.lineWidth = 1.8 * dpr; ctx.setLineDash(dash ? [5 * dpr, 3 * dpr] : []); ctx.beginPath(); vals.forEach((v, i) => i ? ctx.lineTo(xs(i), ys(v)) : ctx.moveTo(xs(i), ys(v))); ctx.stroke(); }
+    ctx.restore(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    if (clipped) { ctx.fillStyle = css("--warn"); ctx.textAlign = "right"; ctx.fillText(`축 밖 값 있음: ${fmt(clipped[0], 1)} ~ ${fmt(clipped[1], 1)}`, W - pad.r, pad.t - 3 * dpr); ctx.textAlign = "left"; }
+    chartCache[id] = { img: ctx.getImageData(0, 0, W, H), xs, pad, H };
+  }
+  markCharts();
+}
+function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function markCharts() {
+  for (const id in chartCache) { const C = chartCache[id], c = $(id), ctx = c.getContext("2d"); if (c.width !== C.img.width) continue;
+    ctx.putImageData(C.img, 0, 0); ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1.2 * (window.devicePixelRatio || 1);
+    ctx.beginPath(); ctx.moveTo(C.xs(cur), C.pad.t); ctx.lineTo(C.xs(cur), C.H - C.pad.b); ctx.stroke(); }
+}
+function tick(t) {
+  if (playing && F.length) {
+    acc += (t - last) * parseFloat($("speed").value) * 0.045; // ≈ 45 frames/s at 1×
+    const n = Math.floor(acc); if (n > 0) { acc -= n; cur = (cur + n) % F.length; $("scrub").value = cur; draw(); }
+  }
+  last = t; requestAnimationFrame(tick);
+}
+$("params").addEventListener("submit", e => { e.preventDefault(); run(); });
+$("play").addEventListener("click", () => { playing = !playing; $("play").textContent = playing ? "일시정지" : "재생"; });
+$("velT").addEventListener("input", () => { if (F.length) { charts(); draw(); } });
+// Save the path exactly as shown (frames, joint angles, the page's frame timing) for contact_sensing/traj_player.py
+$("saveTraj").addEventListener("click", () => {
+  if (!F.length || $("run").disabled) { $("phase").textContent = "저장할 경로가 없음 (계산이 끝난 뒤 저장)"; return; }
+  const dt = stepDt(), usb = P.mode === "usb", r4 = v => +(+v).toFixed(4);
+  const out = { source: "demo_workspace.html", saved: new Date().toISOString(), mode: P.mode, method: usb ? P.uMethod : null,
+    T: r4(dt * (F.length - 1)), dt: r4(dt), joints: ["left_th1", "left_th2", "right_th1", "right_th2"],
+    note: "th [deg]: 0 = straight, + = towards the other finger. obj = [x, y, phi]: x across from the J1 midpoint (+ = right finger), y along the straight fingers [mm], phi [deg]. t [s] at the page's total time.",
+    params: P, stop: F[0].stop || F[0].firstBad || null,
+    frames: F.map((f, i) => {
+      const o = { t: r4(i * dt), th: f.x.slice(0, 4).map(r4), phase: f.phase };
+      if (!usb) { o.obj = f.x.slice(4, 7).map(r4); o.slip = [r4(f.slipL || 0), r4(f.slipR || 0)];
+        // contacts [x, y, nx, ny, link] per finger (n = outward finger normal, into the object): the player's squeeze
+        const st = core.evalState(P, f.x); o.c = [st.cL, st.cR].map(c => [...c.cp.map(r4), ...c.nrm.map(r4), c.link]); }
+      else if (f.plug) o.plug = f.plug.map(p => p.map(r4));
+      if (f.why && f.why.length) o.why = f.why;
+      return o; }) };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
+  a.download = `traj_${P.mode}${usb ? "_" + P.uMethod : "_R" + P.R}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$("scrub").addEventListener("input", () => { cur = +$("scrub").value; playing = false; $("play").textContent = "재생"; draw(); });
+addEventListener("resize", () => { draw(); if (F.length) charts(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { draw(); if (F.length) charts(); });
+new MutationObserver(() => { draw(); if (F.length) charts(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+draw(); run(); requestAnimationFrame(tick);
+})();
+</script>
+
+</body></html>

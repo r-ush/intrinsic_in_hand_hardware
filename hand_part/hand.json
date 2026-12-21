@@ -1,0 +1,221 @@
+{
+ "source": "L2_80_revised (1)/L2_80_revised/stl/final_1.stl",
+ "mesh": "hand_world_m.stl",
+ "size_world_m": [
+  0.32,
+  0.204,
+  0.172
+ ],
+ "R_world_from_cad": [
+  [
+   0.0,
+   0.0,
+   -1.0
+  ],
+  [
+   0.0,
+   1.0,
+   0.0
+  ],
+  [
+   1.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "shift_m": [
+  -0.09663,
+  -0.0015,
+  0.14428
+ ],
+ "note": "long leg on the grid; sensor -X up, +Z = world +x; joint angle 0 = finger straight along sensor +Z, + = towards the other finger",
+ "links": [
+  "base",
+  "left_link1",
+  "left_link2",
+  "right_link1",
+  "right_link2"
+ ],
+ "fingers": {
+  "left": {
+   "links": [
+    "left_link1",
+    "left_link2"
+   ],
+   "motor_ids": [
+    2,
+    1
+   ],
+   "pivots_world_m": [
+    [
+     -0.0805,
+     -0.0599,
+     0.1065
+    ],
+    [
+     0.02877,
+     -0.08446,
+     0.1065
+    ]
+   ],
+   "axis_world": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "cad_deg": [
+    -12.52,
+    64.65
+   ],
+   "contact_mesh": "contact_left.npz",
+   "mass_kg": [
+    0.20348,
+    0.0643
+   ],
+   "com_world_m": [
+    [
+     -0.02588,
+     -0.07218,
+     0.10857
+    ],
+    [
+     0.06042,
+     -0.04378,
+     0.10892
+    ]
+   ]
+  },
+  "right": {
+   "links": [
+    "right_link1",
+    "right_link2"
+   ],
+   "motor_ids": [
+    4,
+    3
+   ],
+   "pivots_world_m": [
+    [
+     -0.0805,
+     0.0601,
+     0.1065
+    ],
+    [
+     0.02943,
+     0.0815,
+     0.1065
+    ]
+   ],
+   "axis_world": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "cad_deg": [
+    -11.16,
+    56.33
+   ],
+   "contact_mesh": "contact_right.npz",
+   "mass_kg": [
+    0.20348,
+    0.0643
+   ],
+   "com_world_m": [
+    [
+     -0.02555,
+     0.0708,
+     0.10857
+    ],
+    [
+     0.06584,
+     0.045,
+     0.10892
+    ]
+   ]
+  }
+ },
+ "sensors": {
+  "left": {
+   "can": "can0",
+   "motor_ids": [
+    1,
+    2
+   ],
+   "topic": "/aft200/wrench",
+   "tool_face_world_m": [
+    -0.12,
+    -0.05935,
+    0.10653
+   ],
+   "mount_face_world_m": [
+    -0.13953,
+    -0.05935,
+    0.10653
+   ],
+   "R_world_from_sensor": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "diameter_m": 0.0764,
+   "origin_world_m": [
+    -0.12925,
+    -0.05935,
+    0.10653
+   ]
+  },
+  "right": {
+   "can": "can1",
+   "motor_ids": [
+    3,
+    4
+   ],
+   "topic": "/aft200_2/wrench",
+   "tool_face_world_m": [
+    -0.12,
+    0.06065,
+    0.10653
+   ],
+   "mount_face_world_m": [
+    -0.13953,
+    0.06065,
+    0.10653
+   ],
+   "R_world_from_sensor": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "diameter_m": 0.0764,
+   "origin_world_m": [
+    -0.12925,
+    0.06065,
+    0.10653
+   ]
+  }
+ }
+}

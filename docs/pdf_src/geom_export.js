@@ -1,0 +1,11 @@
+const fs = require("fs"), html = fs.readFileSync("/home/jy/kotaiho/in_hand_project/demo_workspace (1).html", "utf8");
+const m = { exports: {} };
+new Function("module", "exports", html.match(/<script id="core-src" type="text\/plain">([\s\S]*?)<\/script>/)[1] + "\nmodule.exports.geomSet = geomSet;")(m, m.exports);
+const P = JSON.parse(fs.readFileSync("/home/jy/kotaiho/in_hand_project/traj_tip_R15 .json", "utf8")).params;
+const G = m.exports.geomSet(P);
+const out = {};
+for (const k of Object.keys(G)) out[k] = G[k].map(o => ({ pts: o.pts, round: o.round || 0 }));
+const g = m.exports.finger(P, 0, 0, 0);
+out.frame = { a1: g.a1, a2: g.a2, e1: g.e1, n1: g.n1 };
+fs.writeFileSync("geom.json", JSON.stringify(out));
+console.log(Object.keys(G), Object.keys(G).map(k => G[k].length), JSON.stringify(out.frame));

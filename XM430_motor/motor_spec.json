@@ -1,0 +1,26 @@
+{
+  "source": "XM,H-430_idler.stp",
+  "units": "mm (STEP, XM430_motor.stl), m (XM430_motor_m.stl)",
+  "frame": "origin on horn axis at body mid-plane; +Z horn, -Z idler",
+  "input_solids": 18,
+  "output_solids": 1,
+  "valid": true,
+  "volume_mm3": 44645.84463135559,
+  "bbox_mm": {
+    "min": [
+      -14.253280744670096,
+      -35.253077267243974,
+      -19.003900325842526
+    ],
+    "max": [
+      14.253280744653374,
+      11.253077267243976,
+      23.70198836914198
+    ],
+    "size": [
+      28.50656148932347,
+      46.50615453448795,
+      42.70588869498451
+    ]
+  }
+}

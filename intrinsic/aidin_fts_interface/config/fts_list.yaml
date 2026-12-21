@@ -1,0 +1,20 @@
+aidin_fts_interface:
+  fts_list:
+    - "ixxat_can"
+    # - "ethercat_ecan"
+
+  ixxat_can:
+    topic_name: ["AFT_1"]
+    model_name: "AFT50" # AFT200-D80
+    communication_type: "ixxat_can"
+    channel: "can0"
+    bitrate: 1000000
+    id: [26] # id: 1~4
+
+  # ethercat_ecan: 
+  #   topic_name: ["AFT_1"]
+  #   model_name: "AFT200" # AFT200-D80
+  #   communication_type: "ethercat_ecan"
+  #   ip: "192.168.0.44"
+  #   port: 4001
+  #   id: [1] # id: 1~4

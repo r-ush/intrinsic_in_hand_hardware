@@ -1,0 +1,27 @@
+{
+  "zero": {
+    "1": 2276,
+    "2": 2276,
+    "3": 1541,
+    "4": 1021
+  },
+  "sign": {
+    "1": 1,
+    "2": 1,
+    "3": -1,
+    "4": 1
+  },
+  "joints": {
+    "1": "왼손 θ₁",
+    "2": "왼손 θ₂",
+    "3": "오른손 θ₁",
+    "4": "오른손 θ₂"
+  },
+  "note": "임시: 조립 전 모터 단독. 저장 시점 위치 = θ0, 방향 모두 +",
+  "date": "2026-11-12 19:25:22",
+  "one_finger_ids": [
+    "4",
+    "3"
+  ],
+  "note_one_finger": "IDs [4, 3]: finger_calibrate_one.py, 0 = straight up from the sensor, + = towards sensor +Y, 2026-11-19 16:34:36; ID3 sign -1 confirmed by hand bend test"
+}

@@ -1,0 +1,77 @@
+{
+  "part_id": "AFT200_L_shape_W80_D50_H80",
+  "parameters_mm": {
+    "width_x": 80.0,
+    "depth_y": 50.0,
+    "height_z": 80.0,
+    "horizontal_leg_thickness": 16.0,
+    "vertical_leg_thickness": 16.0,
+    "horizontal_top_z": 18.0,
+    "inner_vertical_x": -24.0,
+    "inner_root_radius": 3.0,
+    "outer_edge_radius": 0.6,
+    "mating_pad_diameter": 37.0,
+    "mating_pad_height": 2.0,
+    "bolt_pcd": 30.0,
+    "clearance_hole_diameter": 5.5,
+    "access_hole_diameter": 11.0,
+    "bolt_seat_z": 6.0,
+    "access_entry_chamfer": 0.4,
+    "mating_pad_chamfer": 0.2,
+    "factory_screw_relief_diameter": 7.2,
+    "factory_screw_relief_depth": 0.4,
+    "bolt_length": 12.0,
+    "washer_thickness": 1.0,
+    "driver_hex_across_flats": 4.0,
+    "stl_linear_tolerance": 0.025,
+    "stl_angular_tolerance_radians": 0.06
+  },
+  "cad_valid": true,
+  "cad_solids": 1,
+  "stl_watertight": true,
+  "stl_consistent_winding": true,
+  "stl_components": 1,
+  "stl_triangles": 56476,
+  "stl_bounds_mm": [
+    [
+      -40.0,
+      -25.0,
+      0.0
+    ],
+    [
+      40.0,
+      25.0,
+      80.0
+    ]
+  ],
+  "cad_volume_mm3": 110568.80008636738,
+  "sensor_intersection_volume_mm3": 0.0,
+  "output_flange_hole_centres_xy_mm": [
+    [
+      15.0,
+      0.0
+    ],
+    [
+      0.0,
+      15.0
+    ],
+    [
+      -15.0,
+      0.0
+    ],
+    [
+      0.0,
+      -15.0
+    ]
+  ],
+  "bolt_and_washer_access_verified_diameter_mm": 10.5,
+  "bolt_nominal_thread_engagement_mm": 5.0,
+  "housing_nominal_axial_gap_mm": 3.5,
+  "mechanical_cad_placement_translation_mm": [
+    0,
+    0,
+    9.25
+  ],
+  "calibrated_sensor_frame_transform": "UNCONFIRMED",
+  "physical_print_fit_stiffness_and_accuracy_verified": false
+}
