@@ -1,0 +1,89 @@
+<mujoco model="JY two finger">
+  <!-- SI units. q=0 straight, positive inward. Order: ID 2,1,4,3.
+       Motor gains, force caps and diagonal inertias are simulation estimates. -->
+  <compiler angle="radian" meshdir="robotmeshes"/>
+  <option timestep="0.001" integrator="implicitfast" cone="elliptic"/>
+  <statistic center="0 0 .08" extent=".44"/>
+  <visual><global azimuth="135" elevation="-35"/><headlight ambient=".45 .45 .45"/></visual>
+  <default>
+    <joint type="hinge" damping=".012" armature=".0001"/>
+    <default class="visual">
+      <geom type="mesh" group="2" contype="0" conaffinity="0" density="0"/>
+    </default>
+    <default class="collision">
+      <geom type="box" group="3" rgba=".2 .9 .5 .35" friction=".7 .005 .0001"/>
+    </default>
+  </default>
+  <asset>
+    <mesh name="base" file="base.stl"/>
+    <mesh name="left_link1" file="left_link1.stl"/>
+    <mesh name="left_link2" file="left_link2.stl"/>
+    <mesh name="right_link1" file="right_link1.stl"/>
+    <mesh name="right_link2" file="right_link2.stl"/>
+  </asset>
+  <worldbody>
+    <light pos=".2 -.2 .6" dir="-.3 .3 -1"/>
+    <body name="base">
+      <geom class="visual" mesh="base" rgba=".62 .66 .7 1"/>
+      <!-- Split the L bracket into independent solids to leave the workspace open. -->
+      <geom class="collision" name="deck" pos="0 0 .01975" size=".16 .102 .01975"/>
+      <geom class="collision" name="back" pos="-.15 0 .09825" size=".01 .102 .05875"/>
+      <geom class="collision" name="left_housing" type="cylinder" pos="-.13 -0.05935 .10653" quat="1 0 1 0" size=".0382 .01"/>
+      <geom class="collision" name="left_mount" mass="0.056" pos="-.1105 -0.05935 .10653" size=".0095 .015 .026"/>
+      <geom class="collision" name="right_housing" type="cylinder" pos="-.13 0.06065 .10653" quat="1 0 1 0" size=".0382 .01"/>
+      <geom class="collision" name="right_mount" mass="0.056" pos="-.1105 0.06065 .10653" size=".0095 .015 .026"/>
+      <body name="left_link1" pos="-0.0805 -0.0599 0.1065">
+        <joint name="left_joint1" axis="0 0 1" range="-1.572330308 1.569262346"/>
+        <inertial pos="0.05598322125 -0.0001474414328 0.00207" mass="0.2285" diaginertia="3.747876042e-05 0.0003639243333 0.00035737876045"/>
+        <geom class="visual" mesh="left_link1" pos="0.06560059637 0.0759264233 -0.1065" quat="0.9940373222 0 0 0.1090403688" rgba=".12 .32 .73 1"/>
+        <geom class="collision" name="left_link1_box" pos=".056 0 .002" size=".066 .01425 .017"/>
+        <body name="left_link2" pos=".112 0 0">
+          <joint name="left_joint2" axis="0 0 1" range="-1.922077927 2.127631353"/>
+          <inertial pos="0.05154206774 -1.237670902e-05 0.00242" mass="0.0585" diaginertia="1.3032093747e-05 2.5744874997e-05 2.238721875e-05"/>
+          <geom class="visual" mesh="left_link2" pos="0.04901210222 0.07455882467 -0.1065" quat="0.8982961517 0 0 -0.439390514" rgba=".98 .44 .08 1"/>
+          <geom class="collision" name="left_link2_neck" pos=".012 0 .002" size=".012 .006 .018"/>
+          <geom class="collision" name="left_link2_pad" pos=".044 0 .00235" size=".022 .01575 .0205"/>
+          <geom class="collision" name="left_link2_round" type="cylinder" pos=".066 0 .00235" size=".0155 .0205"/>
+          <site name="left_tip" pos=".0815 0 .00235" size=".0015" rgba=".95 .95 .95 1"/>
+        </body>
+      </body>
+      <body name="right_link1" pos="-0.0805 0.0601 0.1065">
+        <joint name="right_joint1" axis="0 0 -1" range="-1.569262346 1.572330308"/>
+        <inertial pos="0.05598190324 -0.0001378747328 0.00207" mass="0.2285" diaginertia="3.747876042e-05 0.0003639243333 0.00035737876045"/>
+        <geom class="visual" mesh="right_link1" pos="0.06734546362 -0.07454427228 -0.1065" quat="0.9952614022 0 0 -0.09723549392" rgba=".12 .32 .73 1"/>
+        <geom class="collision" name="right_link1_box" pos=".056 0 .002" size=".066 .01425 .017"/>
+        <body name="right_link2" pos=".112 0 0">
+          <joint name="right_joint2" axis="0 0 -1" range="-1.922077927 2.127631353"/>
+          <inertial pos="0.05155511731 8.93276708e-05 0.00242" mass="0.0585" diaginertia="1.3032093747e-05 2.5744874997e-05 2.238721875e-05"/>
+          <geom class="visual" mesh="right_link2" pos="0.03705162194 -0.07832976581 -0.1065" quat="0.9233107938 0 0 0.3840536136" rgba=".98 .44 .08 1"/>
+          <geom class="collision" name="right_link2_neck" pos=".012 0 .002" size=".012 .006 .018"/>
+          <geom class="collision" name="right_link2_pad" pos=".044 0 .00235" size=".022 .01575 .0205"/>
+          <geom class="collision" name="right_link2_round" type="cylinder" pos=".066 0 .00235" size=".0155 .0205"/>
+          <site name="right_tip" pos=".0815 0 .00235" size=".0015" rgba=".95 .95 .95 1"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="motor_2" joint="left_joint1" kp="6" kv="0.21" ctrlrange="-1.572330308 1.569262346" forcerange="-1 1"/>
+    <position name="motor_1" joint="left_joint2" kp="2" kv="0.05" ctrlrange="-1.922077927 2.127631353" forcerange="-1 1"/>
+    <position name="motor_4" joint="right_joint1" kp="6" kv="0.21" ctrlrange="-1.569262346 1.572330308" forcerange="-1 1"/>
+    <position name="motor_3" joint="right_joint2" kp="2" kv="0.05" ctrlrange="-1.922077927 2.127631353" forcerange="-1 1"/>
+  </actuator>
+  <sensor>
+    <jointpos joint="left_joint1" name="left_joint1_pos"/>
+    <jointvel joint="left_joint1" name="left_joint1_vel"/>
+    <jointpos joint="left_joint2" name="left_joint2_pos"/>
+    <jointvel joint="left_joint2" name="left_joint2_vel"/>
+    <jointpos joint="right_joint1" name="right_joint1_pos"/>
+    <jointvel joint="right_joint1" name="right_joint1_vel"/>
+    <jointpos joint="right_joint2" name="right_joint2_pos"/>
+    <jointvel joint="right_joint2" name="right_joint2_vel"/>
+    <framepos name="left_xyz" objtype="site" objname="left_tip"/>
+    <framepos name="right_xyz" objtype="site" objname="right_tip"/>
+  </sensor>
+  <keyframe>
+    <key name="straight"/>
+    <key name="cad" qpos="-0.2185152223 1.128355361 -0.1947787445 0.9831439676" ctrl="-0.2185152223 1.128355361 -0.1947787445 0.9831439676"/>
+  </keyframe>
+</mujoco>

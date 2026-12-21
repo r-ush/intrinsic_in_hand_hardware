@@ -4,6 +4,7 @@
 
 | 경로 | 내용 |
 |---|---|
+| [`jyahn/`](jyahn/README.md) | 두 손가락 접촉점 추정 비교, 자동 오차 측정, MuJoCo 모델 |
 | `test_motor.py` | 모터 테스트 |
 | `adin_aft200d80_eCANSender/` | AFT200-D80 + eCAN TCP 송수신, CSV 로그, 플롯 (개인 저장소, 라이선스 없음) |
 | `reference/Neuromeka_AFT200-D80-C/` | 참고용 일부 체크아웃. CAN 프로토콜 문서, USB-CAN 샘플 코드 |
